@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CableForge · Planificación de red UTP Cat6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#04060c;--bg2:#070b15;--panel:rgba(11,17,31,.82);--panel2:rgba(16,24,44,.9);
+  --line:rgba(70,190,255,.16);--line2:rgba(70,190,255,.32);
+  --cyan:#22e6ff;--violet:#a45cff;--pink:#ff3fd0;--green:#38f59a;--amber:#ffc23d;--red:#ff4d6d;
+  --text:#d9e7f7;--muted:#7d92ad;--dim:#4d607a;
+  --mono:'JetBrains Mono','Fira Code',ui-monospace,SFMono-Regular,Consolas,monospace;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;overflow:hidden}
+body{background:radial-gradient(1200px 700px at 85% -10%,rgba(164,92,255,.16),transparent 60%),radial-gradient(900px 600px at -10% 110%,rgba(34,230,255,.12),transparent 60%),var(--bg)}
+::selection{background:rgba(34,230,255,.35)}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:rgba(70,190,255,.25);border-radius:9px}::-webkit-scrollbar-track{background:transparent}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:var(--mono)}
+#fx{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:46px 46px;opacity:.22;mask-image:radial-gradient(ellipse at 50% 40%,#000 25%,transparent 80%);animation:gridmove 22s linear infinite}
+@keyframes gridmove{to{background-position:46px 46px}}
+body:after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+#app{position:relative;z-index:2;display:grid;grid-template-columns:232px 1fr;height:100vh}
+/* NAV */
+#nav{border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(8,12,24,.95),rgba(6,9,18,.9));display:flex;flex-direction:column;padding:14px 10px;gap:4px;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:6px 8px 14px}
+.logo .mark{width:34px;height:34px;border-radius:9px;background:conic-gradient(from 210deg,var(--cyan),var(--violet),var(--pink),var(--cyan));display:grid;place-items:center;box-shadow:0 0 18px rgba(34,230,255,.45);animation:spin 9s linear infinite}
+.logo .mark i{width:26px;height:26px;border-radius:7px;background:#060a14;display:grid;place-items:center;font:700 13px var(--mono);color:var(--cyan);animation:unspin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes unspin{to{transform:rotate(-360deg)}}
+.logo b{font:700 15px var(--mono);letter-spacing:.14em;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;font:400 9.5px var(--mono);color:var(--muted);letter-spacing:.12em;margin-top:2px}
+.nv{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:var(--muted);cursor:pointer;border:1px solid transparent;font-size:13px;position:relative;transition:.18s;user-select:none}
+.nv i{font:500 10.5px var(--mono);color:var(--dim);width:20px;transition:.18s}
+.nv:hover{color:var(--text);background:rgba(34,230,255,.06)}
+.nv.on{color:#fff;background:linear-gradient(90deg,rgba(34,230,255,.16),rgba(164,92,255,.08));border-color:var(--line2);box-shadow:inset 3px 0 0 var(--cyan),0 0 22px -8px var(--cyan)}
+.nv.on i{color:var(--cyan)}
+.nv .dot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.nv .dot.ok{background:var(--green);box-shadow:0 0 8px var(--green)}.nv .dot.warn{background:var(--amber);box-shadow:0 0 8px var(--amber)}.nv .dot.err{background:var(--red);box-shadow:0 0 8px var(--red)}
+.nav-sep{font:500 9.5px var(--mono);letter-spacing:.2em;color:var(--dim);padding:12px 10px 4px}
+.nav-foot{margin-top:auto;padding:10px;font:400 10.5px var(--mono);color:var(--dim);border-top:1px solid var(--line)}
+/* MAIN */
+#main{display:flex;flex-direction:column;min-width:0;height:100vh}
+#top{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);background:rgba(6,9,18,.7);backdrop-filter:blur(10px);flex-wrap:wrap}
+#top h1{font:600 14px var(--sans);letter-spacing:.02em;margin-right:6px}
+#top h1 small{display:block;font:400 10px var(--mono);color:var(--muted);letter-spacing:.1em;margin-top:2px}
+.sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;border:1px solid var(--line2);background:rgba(10,16,30,.8);font:500 11px var(--mono);color:var(--text);white-space:nowrap}
+.chip:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.chip.ok{border-color:rgba(56,245,154,.45);color:var(--green)}.chip.ok:before{background:var(--green);box-shadow:0 0 9px var(--green)}
+.chip.warn{border-color:rgba(255,194,61,.5);color:var(--amber)}.chip.warn:before{background:var(--amber);box-shadow:0 0 9px var(--amber);animation:blink 1.4s infinite}
+.chip.err{border-color:rgba(255,77,109,.55);color:var(--red)}.chip.err:before{background:var(--red);box-shadow:0 0 9px var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+#views{flex:1;min-height:0;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;overflow:auto;padding:22px 24px 60px;display:none}
+.view.on{display:block;animation:viewin .38s cubic-bezier(.2,.8,.2,1)}
+.view.noscroll{overflow:hidden;padding:0}
+@keyframes viewin{from{opacity:0;transform:translateY(10px) scale(.995);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+/* UI */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:9px;border:1px solid var(--line2);background:rgba(14,22,40,.9);color:var(--text);font:500 12px var(--sans);cursor:pointer;transition:.16s;white-space:nowrap}
+.btn:hover{border-color:var(--cyan);box-shadow:0 0 16px -4px var(--cyan);transform:translateY(-1px)}
+.btn.pri{background:linear-gradient(135deg,rgba(34,230,255,.22),rgba(164,92,255,.25));border-color:var(--cyan);color:#fff}
+.btn.dng{border-color:rgba(255,77,109,.5);color:#ff8fa3}.btn.dng:hover{border-color:var(--red);box-shadow:0 0 16px -4px var(--red)}
+.btn.sm{padding:4px 9px;font-size:11px}
+.btn:disabled{opacity:.4;pointer-events:none}
+h2.vt{font:700 22px var(--sans);letter-spacing:-.01em;display:flex;align-items:center;gap:12px;margin-bottom:4px}
+h2.vt em{font:500 11px var(--mono);font-style:normal;color:var(--cyan);border:1px solid var(--line2);padding:3px 8px;border-radius:6px;letter-spacing:.12em}
+p.sub{color:var(--muted);max-width:880px;line-height:1.55;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;position:relative;backdrop-filter:blur(8px);transition:.25s}
+.card:hover{border-color:var(--line2)}
+.card:before{content:"";position:absolute;left:-1px;top:14px;width:3px;height:26px;background:linear-gradient(var(--cyan),var(--violet));border-radius:0 3px 3px 0;box-shadow:0 0 12px var(--cyan)}
+.card h3{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.card h3 small{font:400 10.5px var(--sans);letter-spacing:0;text-transform:none;color:var(--muted)}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g6{grid-template-columns:repeat(6,1fr)}
+@media(max-width:1100px){.g3,.g4,.g6{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+.kpi{padding:14px 16px;overflow:hidden}.kpi:before{display:none}
+.kpi .l{font:500 10px var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.kpi .v{font:700 26px var(--mono);margin:6px 0 2px;background:linear-gradient(90deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpi .s{font:400 11px var(--sans);color:var(--muted)}
+.kpi.ok .v{background:linear-gradient(90deg,#fff,var(--green));-webkit-background-clip:text;background-clip:text}.kpi.warn .v{background:linear-gradient(90deg,#fff,var(--amber));-webkit-background-clip:text;background-clip:text}.kpi.err .v{background:linear-gradient(90deg,#fff,var(--red));-webkit-background-clip:text;background-clip:text}
+.kpi:after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(34,230,255,.18),transparent 70%)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2);position:sticky;top:0;background:#0a1020;z-index:2;white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid rgba(70,190,255,.08);vertical-align:middle}
+tbody tr{transition:.15s}tbody tr:hover{background:rgba(34,230,255,.05)}
+td.n,th.n{text-align:right;font-family:var(--mono)}
+tfoot td{font-weight:700;border-top:1px solid var(--line2);background:rgba(34,230,255,.05)}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:70vh}
+input,select,textarea{background:rgba(5,9,18,.9);border:1px solid var(--line2);border-radius:8px;color:var(--text);padding:6px 9px;font:400 12.5px var(--sans);outline:none;transition:.15s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,230,255,.14)}
+input[type=number]{font-family:var(--mono)}input[type=checkbox]{width:auto;accent-color:var(--cyan)}input[type=range]{padding:0;accent-color:var(--cyan)}
+textarea{resize:vertical;min-height:70px;line-height:1.5}
+td input,td select{padding:4px 7px;font-size:12px}
+label.f{display:block;font:500 10.5px var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:5px}
+.fld{margin-bottom:12px}.fld small{display:block;color:var(--dim);font-size:11px;margin-top:4px;line-height:1.45}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.badge{display:inline-block;font:600 9.5px var(--mono);letter-spacing:.08em;padding:2px 7px;border-radius:5px;border:1px solid}
+.b-lk{color:var(--green);border-color:rgba(56,245,154,.4);background:rgba(56,245,154,.07)}.b-ext{color:var(--violet);border-color:rgba(164,92,255,.5);background:rgba(164,92,255,.09)}.b-oos{color:var(--red);border-color:rgba(255,77,109,.5);background:rgba(255,77,109,.08)}.srced{margin-top:5px}.srced summary{cursor:pointer;font:500 11px var(--mono);color:var(--cyan)}.srced>div{display:grid;gap:5px;margin-top:6px;min-width:210px}.srced input[type=text],.srced select{width:100%}.pin{width:96px}.pin.nop{border-color:var(--red);background:rgba(255,77,109,.07)}.b-est{color:var(--amber);border-color:rgba(255,194,61,.45);background:rgba(255,194,61,.07)}
+.b-ok{color:var(--green);border-color:rgba(56,245,154,.4)}.b-warn{color:var(--amber);border-color:rgba(255,194,61,.45)}.b-err{color:var(--red);border-color:rgba(255,77,109,.5)}.b-pend{color:var(--muted);border-color:var(--line2)}
+.bar{height:7px;border-radius:9px;background:rgba(70,190,255,.12);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 10px var(--cyan);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar.ok i{background:linear-gradient(90deg,#1fd17f,var(--green))}.bar.warn i{background:linear-gradient(90deg,#e0a21b,var(--amber))}.bar.err i{background:linear-gradient(90deg,#d63a58,var(--red))}
+.note{border:1px solid var(--line2);border-left:3px solid var(--cyan);background:rgba(34,230,255,.05);padding:10px 14px;border-radius:8px;color:var(--muted);line-height:1.55;font-size:12.5px}
+.note.warn{border-left-color:var(--amber);background:rgba(255,194,61,.06)}.note.err{border-left-color:var(--red);background:rgba(255,77,109,.07)}.note.ok{border-left-color:var(--green);background:rgba(56,245,154,.06)}
+.note b{color:var(--text)}
+.formula{font:400 12px var(--mono);color:#b9d4ee;background:rgba(5,9,18,.8);border:1px dashed var(--line2);border-radius:8px;padding:9px 12px;line-height:1.7;margin:6px 0}
+.formula b{color:var(--cyan)}
+.tag{font:500 10.5px var(--mono);color:var(--muted)}
+.hr{height:1px;background:var(--line);margin:14px 0}
+/* PLAN */
+.planwrap{display:grid;grid-template-columns:58px 1fr 318px;height:100%}
+.tools{border-right:1px solid var(--line);background:rgba(6,9,18,.85);display:flex;flex-direction:column;gap:5px;padding:10px 6px;align-items:center;overflow-y:auto}
+.tl{width:44px;height:44px;border-radius:10px;border:1px solid transparent;display:grid;place-items:center;cursor:pointer;color:var(--muted);position:relative;transition:.15s;background:transparent}
+.tl svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tl:hover{color:#fff;background:rgba(34,230,255,.08)}
+.tl.on{color:var(--cyan);border-color:var(--cyan);background:rgba(34,230,255,.12);box-shadow:0 0 16px -4px var(--cyan)}
+.tl kbd{position:absolute;right:2px;bottom:1px;font:500 8px var(--mono);color:var(--dim)}
+.tl:hover:after{content:attr(data-tip);position:absolute;left:52px;top:50%;transform:translateY(-50%);background:#0b1426;border:1px solid var(--line2);padding:5px 9px;border-radius:7px;font:400 11px var(--sans);color:var(--text);white-space:nowrap;z-index:30;pointer-events:none}
+.tsep{height:1px;width:30px;background:var(--line);margin:3px 0}
+.canvas{position:relative;overflow:hidden;background:#050810;cursor:crosshair}
+.canvas svg{width:100%;height:100%;display:block;touch-action:none}
+.canvas.t-select{cursor:default}.canvas.panning{cursor:grabbing}
+.cv-hud{position:absolute;left:12px;bottom:12px;font:400 11px var(--mono);color:var(--muted);background:rgba(6,10,20,.82);border:1px solid var(--line);border-radius:8px;padding:6px 10px;pointer-events:none;display:flex;gap:14px;align-items:center}
+.scalebar{display:flex;flex-direction:column;gap:2px;align-items:flex-start}.scalebar i{display:block;height:5px;border:1.5px solid var(--cyan);border-top:none;min-width:10px}
+.cv-top{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 24px)}
+.cv-hint{position:absolute;right:12px;bottom:12px;max-width:340px;font:400 11.5px var(--sans);color:var(--text);background:rgba(6,10,20,.88);border:1px solid var(--line2);border-radius:9px;padding:8px 12px;pointer-events:none;line-height:1.45}
+.cv-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}
+.cv-empty>div{pointer-events:auto;max-width:430px;padding:26px;border:1px dashed var(--line2);border-radius:16px;background:rgba(8,13,26,.82)}
+.insp{border-left:1px solid var(--line);background:rgba(7,11,21,.92);overflow-y:auto;padding:14px}
+.insp h4{font:600 11px var(--mono);letter-spacing:.14em;color:var(--cyan);text-transform:uppercase;margin:4px 0 10px;display:flex;justify-content:space-between;align-items:center}
+.insp .fld{margin-bottom:9px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11.5px;color:var(--muted)}.legend div{display:flex;align-items:center;gap:7px}
+.lyr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.lyr label{display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--muted);cursor:pointer;padding:4px 8px;border:1px solid var(--line);border-radius:7px}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.flow{stroke-dasharray:7 7;animation:flow 1.2s linear infinite}
+@keyframes pulse{0%{r:var(--r0);opacity:.9}100%{r:var(--r1);opacity:0}}
+.ring{animation:ringp 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ringp{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+/* GANTT */
+.gantt{display:grid;grid-template-columns:auto 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:rgba(5,9,18,.6)}
+.gl{border-right:1px solid var(--line2);background:rgba(8,13,26,.9)}
+.gr{overflow-x:auto;position:relative}
+.gh{height:56px;border-bottom:1px solid var(--line2);position:relative}
+.grow{height:38px;border-bottom:1px solid rgba(70,190,255,.07);display:flex;align-items:center}
+.gl .grow{padding:0 6px;gap:6px}
+.gl .grow input,.gl .grow select{padding:3px 6px;font-size:11.5px}
+.gbar{position:absolute;height:22px;border-radius:6px;background:linear-gradient(90deg,rgba(34,230,255,.35),rgba(164,92,255,.4));border:1px solid var(--cyan);overflow:hidden;box-shadow:0 0 14px -4px var(--cyan);display:flex;align-items:center;font:500 10px var(--mono);color:#fff;padding-left:7px;white-space:nowrap}
+.gbar.crit{border-color:var(--pink);background:linear-gradient(90deg,rgba(255,63,208,.35),rgba(255,77,109,.4));box-shadow:0 0 14px -4px var(--pink)}
+.gbar i{position:absolute;left:0;top:0;bottom:0;background:rgba(56,245,154,.45)}
+.gbar span{position:relative}
+.gcol{position:absolute;top:0;bottom:0;border-left:1px solid rgba(70,190,255,.06)}.gcol.wk{border-left:1px solid var(--line2)}
+.gday{position:absolute;top:30px;font:400 9.5px var(--mono);color:var(--muted);text-align:center}
+.gwk{position:absolute;top:6px;font:500 10px var(--mono);color:var(--cyan);white-space:nowrap}
+/* RISK */
+.rmat{display:grid;grid-template-columns:34px repeat(5,1fr);grid-template-rows:repeat(5,64px) 26px;gap:4px;max-width:520px}
+.rc{border-radius:8px;border:1px solid rgba(255,255,255,.07);display:flex;flex-wrap:wrap;gap:3px;align-content:center;justify-content:center;padding:3px;font:600 10px var(--mono)}
+.rc b{background:rgba(5,9,18,.85);border:1px solid var(--line2);padding:1px 5px;border-radius:5px;font-weight:600;color:#fff}
+.rax{display:grid;place-items:center;font:500 10px var(--mono);color:var(--muted)}
+/* misc */
+.ring-svg{transform:rotate(-90deg)}.ring-svg circle{fill:none;stroke-width:9}
+.ring-bg{stroke:rgba(70,190,255,.14)}.ring-fg{stroke:url(#rg);stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 7px var(--cyan))}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.step{display:flex;gap:11px;align-items:flex-start;padding:11px 13px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:rgba(8,13,26,.6);transition:.18s}
+.step:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.step .ck{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--dim);display:grid;place-items:center;font:700 11px var(--mono);color:var(--dim)}
+.step.done .ck{border-color:var(--green);color:var(--green);background:rgba(56,245,154,.1);box-shadow:0 0 12px -2px var(--green)}
+.step b{display:block;font-size:12.5px}.step span{font-size:11.5px;color:var(--muted)}
+.qa{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:rgba(8,13,26,.6)}.qa summary{padding:10px 14px;cursor:pointer;font-weight:600;font-size:13px}.qa div{padding:0 14px 12px;color:var(--muted);line-height:1.6;font-size:12.5px}
+.timer{font:700 54px var(--mono);letter-spacing:.04em;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.seg{display:flex;height:10px;border-radius:9px;overflow:hidden;gap:3px}.seg i{flex:1;background:rgba(70,190,255,.15);position:relative;overflow:hidden}.seg i b{position:absolute;inset:0;background:linear-gradient(90deg,var(--cyan),var(--violet));width:0}
+pre.code{background:#03050a;border:1px solid var(--line2);border-radius:9px;padding:12px 14px;font:400 12px var(--mono);color:#bfe8ff;overflow:auto;line-height:1.6;white-space:pre-wrap;position:relative}
+/* BOOT / DIALOG / TOAST */
+#boot{position:fixed;inset:0;z-index:100;background:#03050a;display:flex;align-items:center;justify-content:center;transition:opacity .6s,visibility .6s}
+#boot.off{opacity:0;visibility:hidden}
+#boot pre{font:400 12.5px/1.8 var(--mono);color:var(--cyan);min-width:360px;text-shadow:0 0 8px rgba(34,230,255,.6)}
+#boot .big{font:700 30px var(--mono);letter-spacing:.3em;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:14px;animation:glitch 2.4s infinite}
+@keyframes glitch{0%,92%,100%{transform:none;filter:none}93%{transform:translateX(-3px);filter:hue-rotate(60deg)}95%{transform:translateX(3px)}97%{transform:none}}
+dialog{border:1px solid var(--cyan);border-radius:14px;background:#080d1a;color:var(--text);padding:0;min-width:380px;max-width:92vw;box-shadow:0 0 60px -10px var(--cyan)}
+dialog::backdrop{background:rgba(2,4,10,.72);backdrop-filter:blur(4px)}
+dialog .dh{padding:14px 18px;border-bottom:1px solid var(--line2);font:600 12px var(--mono);letter-spacing:.14em;color:var(--cyan);text-transform:uppercase}
+dialog .db{padding:16px 18px;line-height:1.55}dialog .df{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+#toast{position:fixed;right:18px;bottom:18px;z-index:90;display:flex;flex-direction:column;gap:8px}
+.tt{padding:10px 15px;border-radius:10px;border:1px solid var(--line2);background:rgba(8,13,26,.96);font-size:12.5px;animation:tin .3s ease,tout .4s 3.2s forwards;max-width:360px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.tt.ok{border-color:var(--green)}.tt.warn{border-color:var(--amber)}.tt.err{border-color:var(--red)}
+@keyframes tin{from{transform:translateX(30px);opacity:0}}@keyframes tout{to{opacity:0;transform:translateY(8px)}}
+#hud{display:none;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:80;background:rgba(6,10,20,.94);border:1px solid var(--cyan);border-radius:14px;padding:8px 14px;gap:14px;align-items:center;box-shadow:0 0 34px -6px var(--cyan)}
+body.present #hud{display:flex}body.present #nav,body.present #top{display:none}body.present #app{grid-template-columns:1fr}
+body.present .view{padding-bottom:90px}
+.hidden{display:none!important}
+.sticky-h{position:sticky;top:-22px;z-index:5}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:900px){#app{grid-template-columns:64px 1fr}.nv span,.logo div,.nav-foot,.nav-sep{display:none}.planwrap{grid-template-columns:52px 1fr}.insp{display:none}}
+/* PRINT */
+@media print{
+  html,body{overflow:visible;background:#fff;color:#111;height:auto}body:before,body:after,#fx,#nav,#top,#boot,#hud,#toast{display:none!important}
+  #app{display:block;height:auto}#main{height:auto}#views{overflow:visible}.view{position:static;display:none!important;overflow:visible;padding:0}#v-report{display:block!important;animation:none}
+  .noprint{display:none!important}
+  #v-report .card{background:#fff;border:1px solid #bbb;color:#111;backdrop-filter:none;page-break-inside:avoid;margin-bottom:10px}
+  #v-report .card:before{display:none}#v-report .card h3{color:#0a4f6b}#v-report th{background:#e8eef3;color:#111;position:static}#v-report td{border-color:#ddd;color:#111}
+  #v-report .note,#v-report .formula{background:#f4f7fa;color:#222;border-color:#bbb}#v-report h2.vt,#v-report p.sub{color:#111}
+  .badge{color:#111!important;border-color:#888!important;background:#fff!important}
+}
+
+.rkgrid{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:14px;align-items:start}
+@media(max-width:1000px){.rkgrid{grid-template-columns:1fr}}
+.rkwrap{padding:6px 0}
+.rkcab{position:relative;margin:0 auto;width:100%;max-width:480px;border:2px solid #2b3b5a;border-radius:6px;background:repeating-linear-gradient(180deg,#05080f 0 29px,#0a1120 29px 30px);box-shadow:inset 0 0 40px rgba(0,0,0,.7),0 0 28px -10px var(--cyan)}
+.rkcab .ru{position:absolute;left:0;width:26px;border-right:2px solid #1a2640;background:#0b1222;display:flex;align-items:center;justify-content:center}
+.rkcab .ru span{font:600 10px var(--mono);color:var(--dim)}
+.rkbody{position:absolute;left:30px;right:6px;top:0;touch-action:none}
+.rkit{position:absolute;left:0;right:0;border:1px solid color-mix(in srgb,var(--kc) 55%,#000);border-left:5px solid var(--kc);border-radius:4px;background:linear-gradient(180deg,#141d33,#0c1424);display:flex;align-items:center;gap:8px;padding:0 8px;cursor:grab;user-select:none;overflow:hidden;transition:box-shadow .15s,top .12s}
+.rkit:hover{box-shadow:0 0 14px -3px var(--kc)}
+.rkit.sel{box-shadow:0 0 0 1px var(--kc),0 0 20px -2px var(--kc)}
+.rkit.drag{cursor:grabbing;z-index:5;transition:none;opacity:.92;box-shadow:0 8px 24px rgba(0,0,0,.6),0 0 0 1px var(--green)}
+.rkit.drag.bad{box-shadow:0 8px 24px rgba(0,0,0,.6),0 0 0 2px var(--red)}
+.rkn{font:700 10px var(--mono);color:var(--kc);letter-spacing:.03em;white-space:nowrap;min-width:54px;max-width:80px;overflow:hidden;text-overflow:ellipsis}
+.rkports{display:flex;flex-wrap:wrap;gap:2px;flex:1;align-content:center;max-height:100%}
+.rkports .pt{position:relative;width:9px;height:9px;border-radius:2px;background:#050810;border:1px solid #26344f;display:inline-block}
+.rkports .pt b{display:none}
+.rkports .pt.on{background:var(--pc);border-color:var(--pc);box-shadow:0 0 6px -1px var(--pc);animation:rkblink 2.6s infinite}
+.rkports .pt:nth-child(3n).on{animation-delay:.7s}.rkports .pt:nth-child(5n).on{animation-delay:1.4s}
+@keyframes rkblink{0%,88%,100%{opacity:1}92%{opacity:.35}}
+.rkports.sw .pt{width:8px;height:8px}
+.rkports .pdu{border-radius:50%;width:12px;height:12px;background:#201409;border-color:#8a4a1a}
+.rkports .odf{border-radius:50%;background:#2a2108;border-color:#a8852a}
+.rkports .rt{background:#1a0b19;border-color:#9a2f86}.rkports .sfp{background:#2a2108;border-color:#a8852a;width:14px}
+.rkup{display:flex;gap:3px}.rkup i{width:14px;height:9px;border:1px solid #a8852a;background:#2a2108;border-radius:2px}
+.rkorg{display:flex;gap:6px;flex:1;justify-content:center}.rkorg i{width:16px;height:10px;border-radius:5px;border:1px solid #3a4a68;background:#05080f}
+.rkups{font:600 11px var(--mono);color:var(--muted)}.rkups .led{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);margin-right:4px}
+.rkwrap{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rkwrap.print .rkcab{box-shadow:none;max-width:420px}
+
+.curp{margin:6px 2px 4px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;background:linear-gradient(135deg,rgba(34,230,255,.08),rgba(164,92,255,.08));cursor:pointer;transition:.16s}
+.curp:hover{border-color:var(--cyan);box-shadow:0 0 18px -6px var(--cyan)}
+.curp small{display:block;font:500 9px var(--mono);letter-spacing:.16em;color:var(--dim)}.curp b{display:block;font:600 12.5px var(--sans);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.lhero{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:26px 28px;margin-bottom:18px;border:1px solid var(--line2);border-radius:16px;background:radial-gradient(900px 260px at 0% 0%,rgba(34,230,255,.13),transparent 60%),radial-gradient(700px 260px at 100% 100%,rgba(164,92,255,.16),transparent 60%),var(--panel);position:relative;overflow:hidden}
+.lhero:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(34,230,255,.07) 50%,transparent 60%);transform:translateX(-100%);animation:lsweep 6s ease-in-out infinite;pointer-events:none}
+@keyframes lsweep{0%{transform:translateX(-100%)}55%,100%{transform:translateX(100%)}}
+.lorb{width:74px;height:74px;border-radius:20px;background:conic-gradient(from 210deg,var(--cyan),var(--violet),var(--pink),var(--cyan));display:grid;place-items:center;box-shadow:0 0 38px -4px var(--cyan);animation:lspin 14s linear infinite;flex:none}
+.lorb i{width:62px;height:62px;border-radius:16px;background:#060a14;display:grid;place-items:center;font:700 24px var(--mono);color:var(--cyan);font-style:normal;animation:lunspin 14s linear infinite}
+@keyframes lspin{to{transform:rotate(360deg)}}@keyframes lunspin{to{transform:rotate(-360deg)}}
+.lkick{font:500 10.5px var(--mono);letter-spacing:.2em;color:var(--cyan);margin-bottom:6px}
+.lhero h1{font:800 30px var(--sans);letter-spacing:-.01em;background:linear-gradient(90deg,#fff,var(--cyan) 60%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lhero p{color:var(--muted);margin-top:6px;max-width:480px;line-height:1.5;font-size:13px}
+.lhs{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}.lhs>div{min-width:104px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(6,10,20,.6);text-align:center}
+.lhs b{display:block;font:700 24px var(--mono);color:#fff}.lhs small{font:500 9.5px var(--mono);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.ltool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.ltool .sp,.lchips .sp{flex:1}
+.lchips{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.lchip{padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(10,16,30,.8);color:var(--muted);font:500 12px var(--sans);cursor:pointer;transition:.15s}.lchip small{font:600 10px var(--mono);color:var(--dim);margin-left:4px}
+.lchip:hover{border-color:var(--line2);color:var(--text)}.lchip.on{border-color:var(--cyan);color:#fff;background:rgba(34,230,255,.12);box-shadow:0 0 14px -5px var(--cyan)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.lcard{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s;animation:lin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*55ms)}
+@keyframes lin{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.lcard:hover{transform:translateY(-4px);border-color:var(--cyan);box-shadow:0 14px 34px -14px var(--cyan),0 0 0 1px rgba(34,230,255,.25)}
+.lcard.cur{border-color:rgba(56,245,154,.55)}.lcard.pin{box-shadow:0 0 0 1px rgba(255,194,61,.35)}
+.lcard.dragging{opacity:.35}.lcard.over{border-color:var(--pink);box-shadow:0 0 22px -4px var(--pink)}
+.lcover{position:relative;height:150px;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/22px 22px,#050912;border-bottom:1px solid var(--line)}
+.lcover:after{content:"";position:absolute;left:0;right:0;height:38px;top:-38px;background:linear-gradient(180deg,transparent,rgba(34,230,255,.16),transparent);animation:lscan 4.5s linear infinite;pointer-events:none}
+@keyframes lscan{to{transform:translateY(230px)}}
+.lthumb{position:absolute;inset:10px}.lthumb svg{width:100%;height:100%;filter:drop-shadow(0 0 4px rgba(34,230,255,.35))}
+.lthumb.empty{display:grid;place-items:center}.lthumb.empty span{font:500 10px var(--mono);letter-spacing:.2em;color:var(--dim);border:1px dashed var(--line2);padding:7px 12px;border-radius:8px}
+.lpin{position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:rgba(5,9,18,.75);color:var(--dim);cursor:pointer;font-size:14px;transition:.15s}.lpin:hover{color:var(--amber);border-color:var(--amber)}.lpin.on{color:var(--amber);border-color:var(--amber);text-shadow:0 0 10px var(--amber)}
+.lst{position:absolute;right:8px;bottom:8px;padding:3px 10px;border-radius:99px;border:1px solid var(--sc);background:rgba(5,9,18,.8);color:var(--sc);font:600 10.5px var(--mono);cursor:pointer}.lst:hover{box-shadow:0 0 12px -3px var(--sc)}
+.lcurb{position:absolute;top:10px;right:10px;font:700 9px var(--mono);letter-spacing:.16em;color:var(--green);border:1px solid rgba(56,245,154,.5);padding:2px 7px;border-radius:6px;background:rgba(56,245,154,.08)}
+.lbody{padding:13px 14px 8px;display:flex;flex-direction:column;gap:7px;flex:1}
+.lname{display:flex;align-items:center;gap:6px}.lname b{font:700 15px var(--sans);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.lmeta{display:flex;gap:12px;flex-wrap:wrap;font:400 11.5px var(--mono);color:var(--muted)}.lmeta b{color:var(--text)}
+.lk{padding:2px 9px;border-radius:99px;border:1px solid var(--line2);font:600 10.5px var(--mono);color:var(--muted)}.lk.ok{color:var(--green);border-color:rgba(56,245,154,.4)}.lk.warn{color:var(--amber);border-color:rgba(255,194,61,.45)}.lk.err{color:var(--red);border-color:rgba(255,77,109,.5)}
+.ltime{font:400 10.5px var(--mono);color:var(--dim)}
+.lfoot{display:flex;align-items:center;gap:4px;padding:10px 12px 12px;border-top:1px solid var(--line)}.lfoot .sp{flex:1}
+.ico{width:28px;height:28px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;transition:.15s}.ico:hover{color:var(--cyan);border-color:var(--line2);background:rgba(34,230,255,.07)}.ico.dng:hover{color:var(--red);border-color:rgba(255,77,109,.5);background:rgba(255,77,109,.08)}
+.lempty{grid-column:1/-1;text-align:center;padding:56px 20px;border:1px dashed var(--line2);border-radius:16px;background:rgba(8,13,26,.5)}.lempty h3{font:700 20px var(--sans);margin:14px 0 6px}.lempty p{color:var(--muted);max-width:420px;margin:0 auto 18px;line-height:1.55}
+.lgraph{display:grid;grid-template-columns:repeat(4,16px);gap:8px;justify-content:center}.lgraph i{height:16px;border-radius:4px;border:1px solid var(--cyan);animation:lblink 2.4s infinite}.lgraph i:nth-child(2){animation-delay:.4s;border-color:var(--violet)}.lgraph i:nth-child(3){animation-delay:.8s;border-color:var(--pink)}.lgraph i:nth-child(4){animation-delay:1.2s;border-color:var(--green)}
+@keyframes lblink{0%,100%{background:transparent}50%{background:rgba(34,230,255,.5)}}
+#v-library .in{min-width:0}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="boot"><div><div class="big">CABLEFORGE</div><pre id="bootlog"></pre></div></div>
+<div id="app">
+  <aside id="nav"></aside>
+  <div id="main">
+    <header id="top"></header>
+    <section id="views"></section>
+  </div>
+</div>
+<div id="hud"></div>
+<dialog id="dlg"><div class="dh" id="dlgT"></div><div class="db" id="dlgB"></div><div class="df" id="dlgF"></div></dialog>
+<div id="toast"></div>
+<input type="file" id="fileJson" accept="application/json,.json" class="hidden">
+<input type="file" id="filePlan" accept="image/*" class="hidden">
+<script>
+'use strict';
+/* ============ UTILIDADES ============ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clp=n=>'$'+Math.round(n||0).toLocaleString('es-CL');
+const num=(n,d=1)=>(n==null||isNaN(n))?'—':Number(n).toLocaleString('es-CL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const uid=()=>Math.random().toString(36).slice(2,8);
+const pad=n=>String(n).padStart(2,'0');
+async function dl(name,text,mime='text/plain'){try{if(window.claude&&window.claude.use){const d=await window.claude.use('downloads');if(d){await d.save({filename:name,data:new Blob([text],{type:mime+';charset=utf-8'})});return}}}catch(e){if(e&&/declin|cancel|abort/i.test(String(e.message||e.code||e)))return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600)}
+function toast(msg,kind='ok'){const t=document.createElement('div');t.className='tt '+kind;t.textContent=msg;$('#toast').appendChild(t);setTimeout(()=>t.remove(),3800)}
+function getPath(o,p){return p.split('.').reduce((a,k)=>a==null?a:a[k],o)}
+function setPath(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++){if(a[ks[i]]==null)a[ks[i]]={};a=a[ks[i]]}a[ks[ks.length-1]]=v}
+function merge(d,o){if(o==null)return d;if(Array.isArray(d)||typeof d!=='object'||d===null)return o;const r={...d};for(const k of Object.keys(o)){r[k]=(k in d&&d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))?merge(d[k],o[k]):o[k]}return r}
+function ask(title,html,okLabel='Aceptar',cancel=true){return new Promise(res=>{const d=$('#dlg');$('#dlgT').textContent=title;$('#dlgB').innerHTML=html;const f=$('#dlgF');f.innerHTML=(cancel?'<button class="btn" data-r="0">Cancelar</button>':'')+`<button class="btn pri" data-r="1">${esc(okLabel)}</button>`;const done=ok=>{const vals={};$$('#dlgB [name]').forEach(e=>vals[e.name]=e.type==='checkbox'?e.checked:e.value);d.close();res(ok?vals:null)};f.onclick=e=>{const b=e.target.closest('[data-r]');if(b)done(b.dataset.r==='1')};d.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();done(true)}};d.oncancel=()=>res(null);d.showModal();const i=$('#dlgB input,#dlgB select');if(i)i.focus()})}
+const confirmDlg=(msg,ok='Confirmar')=>ask('Confirmar',`<p>${msg}</p>`,ok).then(v=>!!v);
+function dateStr(d){return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`}
+function isoDate(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function parseISO(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+function addWorkdays(d,n){const r=new Date(d);while(r.getDay()===0||r.getDay()===6)r.setDate(r.getDate()+1);let i=0;while(i<n){r.setDate(r.getDate()+1);if(r.getDay()!==0&&r.getDay()!==6)i++}return r}
+function nextMonday(){const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));return d}
+function csv(rows){return rows.map(r=>r.map(c=>{c=String(c??'');return /[",;\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\n')}
+
+/* ============ ESTADO ============ */
+const KEY='cableforge.v1',LIBK='cableforge.lib.v2',PK=id=>'cableforge.p.'+id;
+let LIB={order:[],cur:null,meta:{}};
+function libSave(){try{localStorage.setItem(LIBK,JSON.stringify(LIB))}catch(e){}}
+function libLoad(){try{const r=localStorage.getItem(LIBK);if(r)LIB=Object.assign({order:[],cur:null,meta:{}},JSON.parse(r))}catch(e){}
+ try{const old=localStorage.getItem(KEY);if(old&&!LIB.order.length){const id=uid();let nm='Mi proyecto';try{nm=JSON.parse(old).meta.name||nm}catch(_){}localStorage.setItem(PK(id),old);LIB.order.push(id);LIB.meta[id]={name:nm,created:Date.now(),updated:Date.now(),status:'curso',pin:false};LIB.cur=id;localStorage.removeItem(KEY);libSave()}}catch(e){}
+ LIB.order=LIB.order.filter(id=>LIB.meta[id]);if(LIB.cur&&!LIB.meta[LIB.cur])LIB.cur=null}
+let S=null,REV=0,hist=[],saveT=null;
+function DEF(){return{v:1,
+ meta:{name:'Red de datos UTP Cat6 — caso de estudio',client:'',site:'',course:'TCB304 · Unidad 3 — Gestión y Documentación de Infraestructura de Redes',docente:'',members:['Integrante 1','Integrante 2','Integrante 3'],repo:'',pages:'',readmeOk:false,commits:['','',''],deployOk:false},
+ req:{single:0,double:0,ap:0,notes:''},rackCfg:{},
+ plan:{src:null,w:0,h:0,pxPerM:null,invert:false,name:'',demo:false},
+ P:{dropOutlet:2.4,dropRack:2.0,dropAP:0.6,slackOutlet:0.5,slackRack:1.0,warnAt:85,maxLink:90,merma:10,reserva:10,spareJack:5,
+    patchClient:'CP6W-20L',patchRack:'CP6W-10L',iva:19,imprev:5,trunkY:null,wifiRadius:12,coverTarget:90,backbone:null,
+    rackJust:'',holguraJust:'',wifiJust:'',ppd:6,canalPpd:30},
+ sel:{cable:'CB6T-UGH',jack:'KP6WL',panel:'PP624L',ap:'TL-WA1201',rack:'auto',face1:'FP1WL',face2:'FP2WL'},
+ nodes:[],seq:{S:0,D:0,AP:0,RK:0},area:null,
+ catalog:null,tools:{'TL-101':1,'HT-314B':1,'DL-608':0},labor:null,
+ projStart:'',method:'',tasks:[],
+ risks:null,safety:{},rub:{ensayo:false,todos:false,defensa:false,cronometro:false},
+ ui:{layers:{rt:true,cov:false,lbl:true,tr:true}}}}
+function postLoad(){
+ const cat=CATALOG.map(c=>({...c}));if(S.catalog){const m=Object.fromEntries(S.catalog.map(c=>[c.code,c]));cat.forEach(c=>{if(m[c.code]){c.price=m[c.code].price;c.src=m[c.code].src;c.custom=m[c.code].custom;c.store=m[c.code].store;c.eurl=m[c.code].eurl;c.oos=m[c.code].oos}});S.catalog.filter(c=>c.custom&&!cat.find(x=>x.code===c.code)&&c.cat).forEach(c=>cat.push(c))}S.catalog=cat;
+ if(!S.labor)S.labor=LABOR.map(l=>({...l}));if(!S.pm){S.catalog.forEach(c=>{if(!c.custom)c.price=0});S.labor.forEach(l=>l.price=0);S.pm=1}if(!S.risks)S.risks=RISKS0.map(r=>({...r}));if(!S.projStart)S.projStart=isoDate(nextMonday())}
+function load(){try{const r=LIB.cur&&localStorage.getItem(PK(LIB.cur));if(r)S=merge(DEF(),JSON.parse(r))}catch(e){}if(!S)S=DEF();postLoad()}
+function setSaved(ok){const e=$('#savedot');if(e){e.className='chip '+(ok?'ok':'warn');e.textContent=ok?'guardado local':'sin guardado (exporta JSON)'}}
+function saveNow(){clearTimeout(saveT);if(!LIB.cur)return;try{localStorage.setItem(PK(LIB.cur),JSON.stringify(S));libMeta();setSaved(true)}catch(e){setSaved(false)}}
+function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,250)}
+function snapshot(){return JSON.stringify({...S,plan:{...S.plan,src:null}})}
+function pushHist(){hist.push(snapshot());if(hist.length>40)hist.shift()}
+function undo(){if(!hist.length)return toast('Nada que deshacer','warn');const src=S.plan.src;S=JSON.parse(hist.pop());S.plan.src=src;REV++;save();refresh(true)}
+function mutate(fn,o={}){if(o.hist!==false)pushHist();fn(S);REV++;save();if(o.defer)setTimeout(()=>refresh(),0);else refresh()}
+function resetAll(){try{if(LIB.cur)localStorage.removeItem(PK(LIB.cur))}catch(e){}S=null;hist=[];load();REV++;PV.fitDone=false;refresh(true)}
+
+/* ============ CATÁLOGO (productos y fichas de LK; los precios NO se cargan: se ingresan a mano, CLP neto sin IVA) ============ */
+const LKP='https://lk.cl/p/';
+const CATALOG=[
+ // CABLE
+ {code:'CB6T-UGH',cat:'cable',name:'Cable Cat6 UTP unifilar AWG23 gris CM · TRIMERX',unit:'bobina',pack:305,price:153000,src:'LK',url:LKP+'15142/CB6T-UGH',note:'Opción económica con certificación CM'},
+ {code:'CB6L-UG3',cat:'cable',name:'Cable Cat6 UTP unifilar PVC gris · LINKMADE',unit:'bobina',pack:300,price:165000,src:'LK',url:LKP+'3409/CB6L-UG3',note:'Bobina de 300 m, mayor stock informado'},
+ {code:'CB6F-UGH',cat:'cable',name:'Cable Cat6 UTP Gigalan LSZH gris · FURUKAWA',unit:'bobina',pack:305,price:212000,src:'LK',url:LKP+'14129/CB6F-UGH',note:'LSZH (baja emisión de humos), marca premium'},
+ {code:'CB6U-UG3',cat:'cable',name:'Cable Cat6 UTP AWG23 gris · LINKCHIP (NO CERTIFICA)',unit:'bobina',pack:305,price:120000,src:'LK',url:LKP+'4236/CB6U-UG3',note:'LK indica que NO certifica: no sirve para enlace permanente certificado'},
+ // JACKS
+ {code:'KP6WL',cat:'jack',name:'Jack keystone Cat6 U/UTP RJ45 blanco · LINKMADE',unit:'un',price:1800,src:'LK',url:LKP+'3572/KP6WL'},
+ {code:'KP6WF',cat:'jack',name:'Jack keystone Cat6 Gigalan RJ45 blanco · FURUKAWA',unit:'un',price:3500,src:'LK',url:LKP+'12161/KP6WF'},
+ // FACEPLATES
+ {code:'FP1WL',cat:'face1',name:'Faceplate 1 keystone vertical blanco · LINKMADE',unit:'un',price:860,src:'LK',url:LKP+'3573/FP1WL'},
+ {code:'FP1WU',cat:'face1',name:'Faceplate 1 keystone vertical blanco c/etiquetas',unit:'un',price:600,src:'LK',url:LKP+'6131/FP1WU'},
+ {code:'FP2WL',cat:'face2',name:'Faceplate 2 keystone vertical blanco · LINKMADE',unit:'un',price:800,src:'LK',url:LKP+'737/FP2WL'},
+ {code:'FP2WU',cat:'face2',name:'Faceplate 2 keystone vertical blanco',unit:'un',price:600,src:'LK',url:LKP+'6132/FP2WU'},
+ // PATCH PANEL
+ {code:'PP612L',cat:'panel',name:'Patch panel 12 puertos Cat6 UTP 1U · LINKMADE',unit:'un',ports:12,u:1,price:19000,src:'LK',url:LKP+'3414/PP612L'},
+ {code:'PP624L',cat:'panel',name:'Patch panel 24 puertos Cat6 UTP 1U T568A/B · LINKMADE',unit:'un',ports:24,u:1,price:31000,src:'LK',url:LKP+'2882/PP624L'},
+ {code:'PP648L',cat:'panel',name:'Patch panel 48 puertos Cat6 UTP 2U · LINKMADE',unit:'un',ports:48,u:2,price:66000,src:'LK',url:LKP+'2883/PP648L'},
+ {code:'PP624FM',cat:'panel',name:'Patch panel 24 puertos Cat6 Multilan 1U · FURUKAWA',unit:'un',ports:24,u:1,price:73000,src:'LK',url:LKP+'14085/PP624FM'},
+ // RACKS
+ {code:'RK04-4L',cat:'rack',name:'Gabinete mural 4U fondo 45 cm · LINKMADE',unit:'un',u:4,price:66000,src:'LK',url:LKP+'4329/RK04-4L'},
+ {code:'RK06-4L',cat:'rack',name:'Gabinete mural 6U fondo 45 cm · LINKMADE',unit:'un',u:6,price:81000,src:'LK',url:LKP+'4330/RK06-4L'},
+ {code:'RK09-4L',cat:'rack',name:'Gabinete mural 9U fondo 45 cm · LINKMADE',unit:'un',u:9,price:95000,src:'LK',url:LKP+'3264/RK09-4L'},
+ {code:'RK12-4L',cat:'rack',name:'Gabinete mural 12U fondo 45 cm · LINKMADE',unit:'un',u:12,price:123000,src:'LK',url:LKP+'5403/RK12-4L'},
+ // PATCH CORDS
+ {code:'CP6W-10L',cat:'patch',name:'Patch cord Cat6 U/UTP 1 m blanco LSZH · LINKMADE',unit:'un',len:1,price:2300,src:'LK',url:LKP+'8081/CP6W-10L'},
+ {code:'CP6W-15L',cat:'patch',name:'Patch cord Cat6 U/UTP 1,5 m blanco LSZH · LINKMADE',unit:'un',len:1.5,price:2700,src:'LK',url:LKP+'8093/CP6W-15L'},
+ {code:'CP6W-20L',cat:'patch',name:'Patch cord Cat6 U/UTP 2 m blanco LSZH · LINKMADE',unit:'un',len:2,price:3200,src:'LK',url:LKP+'8090/CP6W-20L'},
+ {code:'CP6W-30L',cat:'patch',name:'Patch cord Cat6 U/UTP 3 m blanco LSZH · LINKMADE',unit:'un',len:3,price:4700,src:'LK',url:LKP+'8096/CP6W-30L'},
+ // ACCESS POINTS
+ {code:'TL-WA1201',cat:'ap',name:'Access point AC1200 interior · TP-LINK (PoE pasivo incluido)',unit:'un',radius:12,poe:'incl',price:46000,src:'LK',url:LKP+'13806/TL-WA1201',note:'En la página de LK figuraba como agotado: confirmar stock'},
+ {code:'TL-WA801N',cat:'ap',name:'Access point N300 interior · TP-LINK (PoE pasivo opcional)',unit:'un',radius:10,poe:'iny',price:23000,src:'LK',url:LKP+'13647/TL-WA801N',note:'Requiere inyector PoE; figuraba agotado'},
+ {code:'U6-IW',cat:'ap',name:'Access point WiFi 6 de muro · Ubiquiti U6-IW (requiere PoE)',unit:'un',radius:14,poe:'iny',price:320000,src:'LK',url:LKP+'13717/U6-IW'},
+ {code:'U7-IW',cat:'ap',name:'Access point WiFi 7 de muro · Ubiquiti U7-IW (requiere PoE+)',unit:'un',radius:14,poe:'iny',price:270000,src:'LK',url:LKP+'15620/U7-IW'},
+ // CANALIZACIÓN
+ {code:'QN6W',cat:'canal',name:'Canaleta PVC 60x40 mm blanca 2 m · LINKCHIP (troncal)',unit:'un (2 m)',len:2,price:4500,src:'LK',url:LKP+'5733/QN6W'},
+ {code:'QN4W',cat:'canal',name:'Canaleta PVC 40x16 mm con tapa 2 m · LINKCHIP (bajadas)',unit:'un (2 m)',len:2,price:2200,src:'LK',url:LKP+'4901/QN4W'},
+ {code:'QN6L',cat:'canalacc',name:'Ángulo interior 60x40 mm · LINKCHIP',unit:'un',price:1080,src:'LK',url:LKP+'5212/QN6L'},
+ {code:'QN6U',cat:'canalacc',name:'Unión de canal 60x40 mm · LINKCHIP',unit:'un',price:1600,src:'LK',url:LKP+'6803/QN6U'},
+ {code:'QN6F',cat:'canalacc',name:'Tapa final 60x40 mm · LINKCHIP',unit:'un',price:1420,src:'LK',url:LKP+'6802/QN6F'},
+ {code:'QN4L',cat:'canalacc',name:'Ángulo interior 40x16 mm · LINKCHIP',unit:'un',price:490,src:'LK',url:LKP+'3700/QN4L'},
+ // ORDEN
+ {code:'CV-LK25W',cat:'orden',name:'Velcro doble faz blanco 25 m x 20 mm · LINKMADE',unit:'rollo',price:13000,src:'LK',url:LKP+'11464/CV-LK25W'},
+ {code:'MARKER-UTP',cat:'orden',name:'Marcadores numéricos para cable Cat5/Cat6 (100 un)',unit:'pack',price:4700,src:'LK',url:LKP+'5084/MARKER-UTP'},
+ // HERRAMIENTAS
+ {code:'TL-101',cat:'tool',name:'Tester de red RJ45 · LINKMADE',unit:'un',price:9400,src:'LK',url:LKP+'4113/TL-101',note:'Prueba continuidad/mapa de cableado; no certifica'},
+ {code:'HT-314B',cat:'tool',name:'Impactadora punchadora 110/88',unit:'un',price:4500,src:'LK',url:LKP+'6079/HT-314B'},
+ {code:'DL-608',cat:'tool',name:'Crimpadora básica RJ45 8P8C · LINKMADE',unit:'un',price:8800,src:'LK',url:LKP+'3509/DL-608',note:'Solo si se arman patch cords propios'},
+ // ESTIMADOS (sin precio publicado en LK consultado)
+ {code:'EST-ORG',cat:'est',name:'Organizador horizontal de cables 1U (por cotizar)',unit:'un',price:9000,src:'EST'},
+ {code:'EST-PDU',cat:'est',name:'Regleta de poder para rack 1U (por cotizar)',unit:'un',price:12000,src:'EST'},
+ {code:'EST-FERR',cat:'est',name:'Kit ferretería: tarugos, tornillos, huincha, etiquetas (por cotizar)',unit:'global',price:15000,src:'EST'},
+ {code:'EST-APSOP',cat:'est',name:'Soporte/caja de montaje para AP (por cotizar)',unit:'un',price:5000,src:'EST'},
+ {code:'EST-INY',cat:'est',name:'Inyector PoE para AP sin PoE incluido (por cotizar)',unit:'un',price:12000,src:'EST'},
+ {code:'EST-TRONCAL',cat:'est',name:'Enlace troncal inter-rack, material (por cotizar)',unit:'global',price:80000,src:'EST'}
+];
+const CAT_LABEL={cable:'Cable UTP',jack:'Jacks RJ45',face1:'Faceplate simple',face2:'Faceplate doble',panel:'Patch panel',rack:'Rack / gabinete',patch:'Patch cords',ap:'Access points',canal:'Canaleta',canalacc:'Accesorios de canaleta',orden:'Orden y marcación',tool:'Herramientas',est:'Otros (estimado)'};
+const LABOR=[
+ {id:'L1',name:'Instalación de punto de red (canalización, tendido y terminación)',unit:'punto',basis:'points',price:28000,src:'EST'},
+ {id:'L2',name:'Montaje de rack, patch panel y ordenamiento',unit:'rack',basis:'racks',price:60000,src:'EST'},
+ {id:'L3',name:'Montaje y configuración física de Access Point',unit:'AP',basis:'aps',price:15000,src:'EST'},
+ {id:'L4',name:'Certificación/pruebas y etiquetado por punto',unit:'punto',basis:'points',price:6000,src:'EST'}
+];
+CATALOG.forEach(c=>{c.price=0});LABOR.forEach(l=>{l.price=0});
+const RISKS0=[
+ {id:'R1',desc:'Algún enlace permanente supera los 90 m (TIA/EIA-568) por rutas más largas que lo previsto',type:'Técnico',P:2,I:5,mit:'Revisar longitudes con holgura; si no cumple, segundo rack/IDF o reubicar el rack; validar con tester antes de cerrar',resp:0},
+ {id:'R2',desc:'Daño al cable por exceso de tracción o radio de curvatura menor a 4× el diámetro',type:'Técnico',P:3,I:4,mit:'Tirar con tensión baja (máx. ~25 lbf), usar guías y curvas amplias en canaleta; capacitación previa del equipo',resp:1},
+ {id:'R3',desc:'Terminaciones defectuosas (pares destrenzados de más de 13 mm, orden T568 inconsistente)',type:'Técnico',P:3,I:3,mit:'Un único esquema (T568B), punchadora de impacto, tester en cada punto y recorte de repetición',resp:2},
+ {id:'R4',desc:'Interferencia por cercanía con cableado eléctrico o luminarias',type:'Técnico',P:2,I:3,mit:'Canalizar datos separado del cableado de poder y cruzar en ángulo recto',resp:0},
+ {id:'R5',desc:'Material agotado o en tránsito en el proveedor (LK mostraba etiquetas Agotado/En tránsito)',type:'Plazo',P:3,I:4,mit:'Confirmar stock por escrito antes de comprar, tener un modelo alternativo equivalente por cada ítem crítico',resp:1},
+ {id:'R6',desc:'Demora por acceso al recinto, cielos falsos cerrados o permisos del cliente',type:'Plazo',P:3,I:3,mit:'Coordinar ventana de trabajo con el cliente y levantar el recorrido en terreno antes de iniciar',resp:2},
+ {id:'R7',desc:'Alza de precios o cambio de dólar entre la cotización y la compra',type:'Costo',P:3,I:3,mit:'Reserva de imprevistos del presupuesto, comprar todo en una sola orden y fijar vigencia de la cotización',resp:0},
+ {id:'R8',desc:'Subestimación de metros de cable (merma u holgura insuficiente)',type:'Costo',P:2,I:3,mit:'Holgura y merma explícitas en la cubicación; comprar una bobina completa de margen',resp:1},
+ {id:'R9',desc:'Caída o lesión en trabajo en altura (escalera, cielo falso)',type:'Técnico',P:2,I:5,mit:'Escalera certificada, tres puntos de apoyo, EPP, trabajo en parejas y zona señalizada',resp:2},
+ {id:'R10',desc:'Cobertura WiFi insuficiente por atenuación de muros respecto de lo modelado',type:'Técnico',P:3,I:3,mit:'Medición de señal en sitio y reubicación de AP; dejar canalización lista para un AP adicional',resp:0},
+ {id:'R11',desc:'Sobrecosto de mano de obra por replanteos o cambios del cliente',type:'Costo',P:2,I:3,mit:'Congelar planos con firma del cliente y cobrar cambios como adicionales',resp:1},
+ {id:'R12',desc:'Indisponibilidad de un integrante en la ventana de ejecución',type:'Plazo',P:2,I:3,mit:'Tareas con responsable y suplente; documentación compartida en el repositorio',resp:2}
+];
+const SAFETY=[
+ ['epp','Uso de EPP: casco, lentes de seguridad, guantes y calzado de seguridad'],
+ ['alt','Trabajo en altura: escalera tipo tijera certificada, tres puntos de apoyo, nunca el último peldaño'],
+ ['par','Trabajos en altura en parejas; una persona asegura la escalera'],
+ ['ele','No intervenir tableros ni líneas energizadas; verificar ausencia de tensión antes de abrir cielo falso'],
+ ['sep','Separar el cableado de datos del de poder según norma (TIA-569 / NCh Elec 4)'],
+ ['cor','Corte de canaleta con protección ocular y mascarilla; herramientas de corte con guarda'],
+ ['car','Manejo manual de carga: bobinas y rack mural se levantan entre dos personas'],
+ ['sen','Señalizar y delimitar la zona de trabajo; mantener pasillos despejados'],
+ ['ord','Orden y aseo: retirar restos de cable y canaleta al cierre de cada jornada'],
+ ['coo','Coordinar con el cliente áreas, horarios y rutas de evacuación antes de iniciar'],
+ ['her','Herramientas en buen estado, cortacorriente en alargadores y herramientas con cordón protegido'],
+ ['bot','Botiquín y teléfono de emergencia visibles; conocer la mutualidad del sitio']
+];
+const ROOMS=[['Recepción',0,12,0],['Gerencia',12,26,0],['Reuniones',26,40,0],['Open Space A',40,56,0],['Contabilidad',56,68,0],['Capacitación',68,80,0],['Sala TI',0,8,1],['RRHH',8,22,1],['Soporte',22,36,1],['Open Space B',36,56,1],['Bodega',56,68,1],['Comedor',68,80,1]];
+function demoPlanSVG(){
+ const k=14,o=40,X=m=>o+m*k,W=80*k+2*o,H=26*k+2*o;let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="100%" height="100%" fill="#0a1424"/>`;
+ for(let m=0;m<=80;m+=5){s+=`<line x1="${X(m)}" y1="${o-12}" x2="${X(m)}" y2="${H-o+12}" stroke="#16314d" stroke-width="1"/><text x="${X(m)}" y="${o-18}" fill="#3d7aa8" font-size="10" text-anchor="middle" font-family="monospace">${m} m</text>`}
+ for(let m=0;m<=25;m+=5){s+=`<line x1="${o-12}" y1="${X(m)}" x2="${W-o+12}" y2="${X(m)}" stroke="#16314d" stroke-width="1"/>`}
+ s+=`<rect x="${X(0)}" y="${X(0)}" width="${80*k}" height="${26*k}" fill="#0d1b2e" stroke="#6cc8f0" stroke-width="3"/>`;
+ const gaps=(y,cs)=>{let x=0;cs.forEach(c=>{s+=`<line x1="${X(x)}" y1="${X(y)}" x2="${X(c-1)}" y2="${X(y)}" stroke="#6cc8f0" stroke-width="3"/>`;x=c+1});s+=`<line x1="${X(x)}" y1="${X(y)}" x2="${X(80)}" y2="${X(y)}" stroke="#6cc8f0" stroke-width="3"/>`;cs.forEach(c=>{s+=`<line x1="${X(c-1)}" y1="${X(y)}" x2="${X(c+1)}" y2="${X(y)}" stroke="#27506f" stroke-width="2" stroke-dasharray="3 3"/>`})};
+ gaps(11,[6,19,33,48,62,74]);gaps(15,[4,15,29,46,62,74]);
+ [12,26,40,56,68].forEach(x=>s+=`<line x1="${X(x)}" y1="${X(0)}" x2="${X(x)}" y2="${X(11)}" stroke="#6cc8f0" stroke-width="3"/>`);
+ [8,22,36,56,68].forEach(x=>s+=`<line x1="${X(x)}" y1="${X(15)}" x2="${X(x)}" y2="${X(26)}" stroke="#6cc8f0" stroke-width="3"/>`);
+ ROOMS.forEach(([n,a,b,bot])=>{s+=`<text x="${X((a+b)/2)}" y="${bot?X(25.4):X(1.1)}" fill="#7fb9dd" font-size="11" text-anchor="middle" font-family="Inter,Arial" letter-spacing="1">${n.toUpperCase()}</text>`});
+ s+=`<text x="${X(33)}" y="${X(13.45)}" fill="#244766" font-size="11" text-anchor="middle" font-family="monospace" letter-spacing="6">P A S I L L O</text>`;
+ s+=`<text x="${X(0)}" y="${H-10}" fill="#3d7aa8" font-size="10" font-family="monospace">PLANO DEMO · ESCALA 1 m = 14 px · 80 m × 26 m</text></svg>`;
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+const DEMO_NODES=[
+ ['RK',4,20,'Sala TI'],
+ ['S',6,3,'Recepción'],['S',19,4,'Gerencia'],['S',33,3,'Reuniones'],['S',15,19,'RRHH'],['S',29,22,'Soporte'],['S',62,3,'Contabilidad'],['S',62,22,'Bodega'],['S',74,3,'Capacitación'],['S',74,22,'Comedor'],['S',6,8,'Recepción'],
+ ['D',19,8,'Gerencia'],['D',48,3,'Open Space A'],['D',48,8,'Open Space A'],['D',46,22,'Open Space B'],['D',46,18,'Open Space B'],['D',62,8,'Contabilidad'],
+ ['AP',7,13,'Pasillo oeste'],['AP',20,13,'Pasillo oeste'],['AP',33,13,'Pasillo centro'],['AP',47,13,'Pasillo centro'],['AP',60,13,'Pasillo este'],['AP',73,13,'Pasillo este']
+];
+
+/* ============ CÁLCULOS ============ */
+const catOf=code=>S.catalog.find(c=>c.code===code);
+const ppm=()=>S.plan.pxPerM;
+const racks=()=>S.nodes.filter(n=>n.t==='RK');
+const outlets=()=>S.nodes.filter(n=>n.t!=='RK');
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function polyLen(p){let s=0;for(let i=1;i<p.length;i++)s+=dist(p[i-1],p[i]);return s}
+function nearestRack(n){let b=null,bd=1e18;for(const r of racks()){const d=dist(r,n);if(d<bd){bd=d;b=r}}return b}
+function rackOf(n){if(n.rack&&n.rack!=='auto'){const r=S.nodes.find(x=>x.id===n.rack&&x.t==='RK');if(r)return r}return nearestRack(n)}
+function autoWp(n,r){
+ const T=S.P.trunkY;let w;
+ if(T!=null)w=[{x:r.x,y:T},{x:n.x,y:T}];
+ else{const dx=Math.abs(n.x-r.x),dy=Math.abs(n.y-r.y);w=dx>=dy?[{x:n.x,y:r.y}]:[{x:r.x,y:n.y}]}
+ const out=[];for(const p of w){if(dist(p,r)<1.5||dist(p,n)<1.5)continue;if(out.length&&dist(out[out.length-1],p)<1.5)continue;out.push(p)}return out}
+const wpOf=(n,r)=>n.routed?(n.wp||[]):autoWp(n,r);
+const polyOf=(n,r)=>[{x:r.x,y:r.y},...wpOf(n,r),{x:n.x,y:n.y}];
+const CAP40=8,CAP60=31;
+function trunkUnion(){
+ const sc=ppm();if(!sc)return{len:0,len60:0,len40:0,bends:0,maxCnt:0};const cell=.5*sc,step=.25*sc,map=new Map(),bends=new Set();
+ for(const n of outlets()){const r=rackOf(n);if(!r)continue;const p=polyOf(n,r),mine=new Set(),k=n.t==='D'?2:1;
+  for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],L=dist(a,b),q=Math.max(1,Math.ceil(L/step));for(let j=0;j<=q;j++){const x=a.x+(b.x-a.x)*j/q,y=a.y+(b.y-a.y)*j/q;mine.add(Math.floor(x/cell)+','+Math.floor(y/cell))}}
+  mine.forEach(key=>map.set(key,(map.get(key)||0)+k));
+  wpOf(n,r).forEach(w=>bends.add(Math.round(w.x/cell)+','+Math.round(w.y/cell)))}
+ let c60=0,c40=0,mx=0;map.forEach(v=>{mx=Math.max(mx,v);v>CAP40?c60++:c40++});
+ return{len:map.size*.5,len60:c60*.5,len40:c40*.5,bends:bends.size,maxCnt:mx}}
+let _c={rev:-1};
+function C(){if(_c.rev===REV)return _c;const links=computeLinks(),cub=computeCub(links),bud=computeBudget(cub),wifi=computeWifi();_c={rev:REV,links,cub,bud,wifi,rub:null};_c.rub=computeRubric(_c);return _c}
+function computeLinks(){
+ const P=S.P,sc=ppm(),ppp=(catOf(S.sel.panel)||{ports:24}).ports,ports={},out=[];
+ const outs=outlets().slice().sort((a,b)=>a.label.localeCompare(b.label,'es',{numeric:true}));
+ for(const n of outs){const r=rackOf(n),cables=n.t==='D'?2:1;
+  for(let c=0;c<cables;c++){
+   const id=n.t==='D'?`${n.label}.${'AB'[c]}`:n.label;let status='noscale',h=null,v=0,sl=0,tot=null,est=false;
+   if(!r)status='norack';
+   else if(sc){const pts=polyOf(n,r);h=polyLen(pts)/sc;v=P.dropRack+(n.t==='AP'?P.dropAP:P.dropOutlet);sl=P.slackRack+P.slackOutlet;tot=h+v+sl;est=!n.routed;status=est?'pend':tot>P.maxLink?'err':tot>P.warnAt?'warn':'ok'}
+   const k=r?r.id:'-';ports[k]=(ports[k]||0)+1;const pi=ports[k];
+   out.push({id,node:n,rack:r,type:n.t,room:n.room||'',h,v,sl,tot,status,est,over:est&&tot!=null&&tot>P.maxLink,port:r?`${r.label} · PP${Math.ceil(pi/ppp)}-${pad(((pi-1)%ppp)+1)}`:'—'})}}
+ return out}
+function linkStats(links){const L=links.filter(l=>l.tot!=null);const cnt={ok:0,warn:0,err:0,pend:0,noscale:0,norack:0};links.forEach(l=>cnt[l.status]++);
+ return{cnt,n:links.length,max:L.length?Math.max(...L.map(l=>l.tot)):null,min:L.length?Math.min(...L.map(l=>l.tot)):null,avg:L.length?L.reduce((a,l)=>a+l.tot,0)/L.length:null,maxLink:L.reduce((b,l)=>(!b||l.tot>b.tot)?l:b,null)}}
+function sugg2(links){const bad=links.filter(l=>l.status==='err'||l.over);if(!bad.length)return null;const ns=[...new Set(bad.map(l=>l.node))];const x=ns.reduce((a,n)=>a+n.x,0)/ns.length,y=ns.reduce((a,n)=>a+n.y,0)/ns.length;const all=S.nodes,W=S.plan.w||1e9,H=S.plan.h||1e9;let best={x,y};for(const [dx,dy] of [[0,0],[0,-30],[0,30],[30,0],[-30,0],[30,30],[30,-30],[-30,30],[-30,-30],[0,60],[0,-60],[60,0],[-60,0]]){const q={x:x+dx,y:y+dy};if(q.x<10||q.y<10||q.x>W-10||q.y>H-10)continue;if(all.every(n=>dist(n,q)>=32)){best=q;break}}
+ if(racks().some(r=>dist(r,best)<14))return null;return{x:best.x,y:best.y,n:ns.length}}
+function computeCub(links){
+ const P=S.P,sc=ppm(),o=outlets(),nS=o.filter(n=>n.t==='S').length,nD=o.filter(n=>n.t==='D').length,nAP=o.filter(n=>n.t==='AP').length,ports=nS+2*nD+nAP;
+ const netM=links.reduce((a,l)=>a+(l.tot||0),0),cableM=netM*(1+P.merma/100),cab=catOf(S.sel.cable)||CATALOG[0],bob=Math.ceil(cableM/cab.pack-1e-9);
+ const panel=catOf(S.sel.panel)||CATALOG.find(c=>c.cat==='panel'),rs=racks();
+ const perRack=rs.map(r=>{const cnt=links.filter(l=>l.rack&&l.rack.id===r.id).length,need=Math.ceil(cnt*(1+P.reserva/100)),panels=cnt?Math.max(1,Math.ceil(need/panel.ports)):0,swU=Math.ceil(cnt/24),uNeed=Math.ceil((panels*panel.u+panels+swU+1)*1.2);
+  const opts=CATALOG.filter(c=>c.cat==='rack').sort((a,b)=>a.u-b.u);let rk=S.sel.rack!=='auto'?catOf(S.sel.rack):opts.find(c=>c.u>=uNeed)||opts[opts.length-1];return{r,cnt,need,panels,swU,uNeed,rk}});
+ const panels=perRack.reduce((a,x)=>a+x.panels,0),tr=trunkUnion();
+ const dropsPos=o.length,dropsM=o.reduce((a,n)=>a+(n.t==='AP'?P.dropAP:P.dropOutlet),0);
+ const c64=Math.ceil(tr.len60*(1+P.merma/100)/2-1e-9),c40=Math.ceil((tr.len40+dropsM)*(1+P.merma/100)/2-1e-9),sh=tr.len?tr.len60/tr.len:0,ang6=Math.round(tr.bends*sh);
+ let back=0;if(rs.length>1&&sc){back=P.backbone!=null?P.backbone:rs.slice(1).reduce((a,r)=>a+(Math.abs(r.x-rs[0].x)+Math.abs(r.y-rs[0].y))/sc,0)+2*P.dropRack}
+ return{nS,nD,nAP,ports,posN:o.length,netM,cableM,cab,bob,leftover:bob*cab.pack-cableM,jacks:Math.ceil(ports*(1+P.spareJack/100)),face1:nS+nAP,face2:nD,patchC:ports,patchR:ports,panel,panels,perRack,orgs:panels,
+  trunk:tr.len,trunk60:tr.len60,trunk40:tr.len40,maxCnt:tr.maxCnt,bends:tr.bends,c64,c40,drops:dropsM,dropsPos,acc:{ang6,uni6:Math.max(0,c64-1),tap6:c64>0?rs.length*2:0,ang4:tr.bends-ang6+dropsPos},velcro:ports?Math.max(1,Math.ceil(tr.len/50)):0,markers:ports?Math.max(1,Math.ceil(ports*2/100)):0,back,hasScale:!!sc}}
+function computeBudget(cub){
+ const P=S.P,L=[];const add=(code,qty,grp)=>{const c=catOf(code);if(!c||!(qty>0))return;L.push({code,name:c.name,qty,unit:c.unit,price:c.price,total:qty*c.price,src:c.src,store:c.store,oos:c.oos,url:c.src==='EXT'&&c.eurl?c.eurl:c.url,cat:c.cat,grp,note:c.note})};
+ add(S.sel.cable,cub.bob,'Cableado');add(S.sel.jack,cub.jacks,'Conectividad');add(S.sel.face1,cub.face1,'Conectividad');add(S.sel.face2,cub.face2,'Conectividad');
+ add(P.patchClient,cub.patchC,'Conectividad');add(P.patchRack,cub.patchR,'Conectividad');add(S.sel.panel,cub.panels,'Rack');
+ const rk={};cub.perRack.forEach(x=>{if(x.rk)rk[x.rk.code]=(rk[x.rk.code]||0)+1});Object.entries(rk).forEach(([c,q])=>add(c,q,'Rack'));
+ add('EST-ORG',cub.orgs,'Rack');add('EST-PDU',cub.perRack.length,'Rack');if(cub.perRack.length>1)add('EST-TRONCAL',1,'Rack');
+ add('QN6W',cub.c64,'Canalización');add('QN4W',cub.c40,'Canalización');add('QN6L',cub.acc.ang6,'Canalización');add('QN6U',cub.acc.uni6,'Canalización');add('QN6F',cub.acc.tap6,'Canalización');add('QN4L',cub.acc.ang4,'Canalización');
+ add('CV-LK25W',cub.velcro,'Orden');add('MARKER-UTP',cub.markers,'Orden');add('EST-FERR',cub.ports>0?1:0,'Orden');
+ const ap=catOf(S.sel.ap);if(ap&&cub.nAP){add(ap.code,cub.nAP,'Red inalámbrica');add('EST-APSOP',cub.nAP,'Red inalámbrica');if(ap.poe==='iny')add('EST-INY',cub.nAP,'Red inalámbrica')}
+ const T=[];Object.entries(S.tools).forEach(([c,q])=>{const k=catOf(c);if(k&&q>0)T.push({code:c,name:k.name,qty:q,unit:k.unit,price:k.price,total:q*k.price,src:k.src,store:k.store,oos:k.oos,url:k.src==='EXT'&&k.eurl?k.eurl:k.url,cat:'tool',grp:'Herramientas',note:k.note})});
+ const qb={points:cub.ports,racks:cub.perRack.length,aps:cub.nAP};
+ const LB=S.labor.map(l=>({...l,qty:qb[l.basis]||0,total:(qb[l.basis]||0)*l.price})).filter(l=>l.qty>0);
+ const mat=L.reduce((a,l)=>a+l.total,0),tool=T.reduce((a,l)=>a+l.total,0),lab=LB.reduce((a,l)=>a+l.total,0),sub=mat+tool+lab,imp=sub*P.imprev/100,neto=sub+imp,iva=neto*P.iva/100;
+ const byGrp={};[...L,...T].forEach(l=>byGrp[l.grp]=(byGrp[l.grp]||0)+l.total);byGrp['Mano de obra']=lab;
+ const falta=L.filter(l=>!(l.price>0)).length+T.filter(l=>!(l.price>0)).length+LB.filter(l=>!(l.price>0)).length;
+ return{L,T,LB,falta,mat,tool,lab,sub,imp,neto,iva,total:neto+iva,byGrp,est:L.filter(l=>l.src==='EST').length,perPoint:cub.ports?(neto+iva)/cub.ports:0}}
+function computeWifi(){
+ const sc=ppm(),aps=outlets().filter(n=>n.t==='AP'),R=S.P.wifiRadius;if(!sc||!S.plan.w)return{ok:false,aps,pct:null,R};
+ const a=S.area||{x:0,y:0,w:S.plan.w,h:S.plan.h};const step=sc;let tot=0,cov=0;
+ for(let x=a.x+step/2;x<a.x+a.w;x+=step)for(let y=a.y+step/2;y<a.y+a.h;y+=step){tot++;if(aps.some(p=>Math.hypot(p.x-x,p.y-y)<=R*sc))cov++}
+ const areaM2=(a.w/sc)*(a.h/sc);return{ok:true,aps,pct:tot?cov/tot*100:0,R,areaM2,need:Math.ceil(areaM2/(Math.PI*R*R*.75)),custom:!!S.area}}
+/* ---- Gantt ---- */
+function sched(){
+ const T=S.tasks,by=Object.fromEntries(T.map(t=>[t.id,t])),es={};
+ const f=(t,st=[])=>{if(es[t.id]!=null)return es[t.id];if(st.includes(t.id))return 0;let s=0;for(const d of t.deps){const x=by[d];if(x)s=Math.max(s,f(x,[...st,t.id])+Math.max(1,x.dur))}return es[t.id]=s};
+ T.forEach(t=>f(t));const len=T.reduce((m,t)=>Math.max(m,es[t.id]+Math.max(1,t.dur)),0),lf={};
+ const succ={};T.forEach(t=>t.deps.forEach(d=>(succ[d]=succ[d]||[]).push(t)));
+ const g=t=>{if(lf[t.id]!=null)return lf[t.id];const s=succ[t.id]||[];return lf[t.id]=s.length?Math.min(...s.map(x=>g(x)-Math.max(1,x.dur))):len};
+ T.forEach(t=>g(t));
+ const start=parseISO(S.projStart)||nextMonday();
+ return{len,rows:T.map(t=>{const d=Math.max(1,t.dur),s=es[t.id],slack=lf[t.id]-d-s;return{t,s,d,slack,crit:slack<=0,date0:addWorkdays(start,s),date1:addWorkdays(start,s+d-1)}}),start}}
+function genTasks(){
+ const c=C().cub,crew=Math.max(1,S.meta.members.filter(m=>m.trim()).length||3),P=S.P,m=S.meta.members;
+ const dTend=Math.max(1,Math.ceil(c.ports/(P.ppd*crew))),dCan=Math.max(1,Math.ceil(c.trunk/(P.canalPpd*crew)));
+ const r=i=>i%Math.max(1,m.length);
+ return[
+  {id:'T1',name:'Levantamiento y replanteo en terreno',dur:1,deps:[],resp:r(0),prog:0},
+  {id:'T2',name:'Cotización y compra de materiales (LK)',dur:3,deps:['T1'],resp:r(1),prog:0},
+  {id:'T3',name:'Instalación de canalización (troncal y bajadas)',dur:dCan,deps:['T2'],resp:r(2),prog:0},
+  {id:'T4',name:'Montaje de rack, patch panel y organizadores',dur:1,deps:['T2'],resp:r(0),prog:0},
+  {id:'T5',name:'Tendido de cable UTP Cat6 por rutas',dur:dTend,deps:['T3'],resp:r(1),prog:0},
+  {id:'T6',name:'Terminación de jacks y faceplates en salidas',dur:Math.max(1,Math.ceil(dTend*.6)),deps:['T5'],resp:r(2),prog:0},
+  {id:'T7',name:'Terminación en patch panel y etiquetado',dur:Math.max(1,Math.ceil(dTend*.5)),deps:['T5','T4'],resp:r(0),prog:0},
+  {id:'T8',name:'Instalación de Access Points y PoE',dur:1,deps:['T5'],resp:r(1),prog:0},
+  {id:'T9',name:'Pruebas y certificación de enlaces (≤ 90 m)',dur:Math.max(1,Math.ceil(c.ports/40)),deps:['T6','T7','T8'],resp:r(2),prog:0},
+  {id:'T10',name:'Documentación as-built y planos finales',dur:1,deps:['T9'],resp:r(0),prog:0},
+  {id:'T11',name:'Entrega al cliente y capacitación',dur:1,deps:['T10'],resp:r(1),prog:0}]}
+/* ---- Riesgos ---- */
+const riskScore=r=>r.P*r.I;
+const riskLevel=s=>s>=17?['Crítico','err']:s>=10?['Alto','err']:s>=5?['Moderado','warn']:['Bajo','ok'];
+const riskColor=s=>s>=17?'rgba(255,77,109,.5)':s>=10?'rgba(255,140,60,.42)':s>=5?'rgba(255,194,61,.32)':'rgba(56,245,154,.22)';
+/* ---- Rúbrica (autoevaluación) ---- */
+function computeRubric(c){
+ const st=linkStats(c.links),cub=c.cub,bud=c.bud,out=outlets(),hasRk=racks().length>0,sc=!!ppm(),R=S.req;
+ const reqOk=(R.single+R.double+R.ap)>0&&cub.nS>=R.single&&cub.nD>=R.double&&cub.nAP>=R.ap;
+ const types=['S','D','AP'].filter(t=>out.some(n=>n.t===t)).length;
+ const justif=(S.P.rackJust||'').trim().length>=30;
+ let p21=1;if(sc){p21=2;if(hasRk&&types>=2)p21=3;if(p21===3&&reqOk&&justif)p21=4}
+ let p22=1;const routedAll=out.length>0&&out.every(n=>n.routed);
+ if(out.length&&hasRk){p22=2;if(routedAll&&st.cnt.err===0&&st.cnt.pend===0&&sc)p22=3;if(p22===3&&st.max<=S.P.warnAt&&(S.P.trunkY!=null||st.max<=S.P.warnAt))p22=4;if(routedAll&&st.cnt.err>0)p22=2}
+ let p23=1;if(out.length&&sc&&hasRk){p23=2;if(cub.ports>0&&cub.bob>0&&cub.patchC>0)p23=3;if(p23===3&&(S.P.holguraJust||'').trim().length>=30&&S.P.merma>0)p23=4}
+ let p24=1;if(bud.L.length&&!bud.falta){p24=2;if(bud.neto>0&&bud.iva>0)p24=3;const mel=bud.L.filter(l=>l.cat!=='est');if(p24===3&&bud.L.filter(l=>['cable','jack','panel','rack','patch'].includes(l.cat)).every(l=>l.src==='LK'||(l.src==='EXT'&&l.url)))p24=4;if(!bud.L.some(l=>l.url))p24=Math.min(p24,2)}
+ let p25=1;const w=c.wifi;if(w.aps.length){p25=2;if(w.ok&&w.pct>=S.P.coverTarget&&catOf(S.sel.ap))p25=3;if(p25===3&&(S.P.wifiJust||'').trim().length>=30)p25=4}
+ let p26=1;if(S.tasks.length){p26=2;const okT=S.tasks.every(t=>t.dur>0&&S.meta.members[t.resp]!=null);if(okT&&S.tasks.some(t=>t.deps.length))p26=3;if(p26===3&&(S.method||'').trim().length>=60)p26=4}
+ let p27=1;if(S.risks.length){p27=2;if(S.risks.every(r=>r.P>0&&r.I>0))p27=3;const sf=SAFETY.filter(x=>S.safety[x[0]]).length/SAFETY.length;if(p27===3&&S.risks.every(r=>(r.mit||'').trim())&&sf>=.8)p27=4}
+ const cm=S.meta.commits.filter(x=>String(x).trim()).length;let p28=1;if(S.meta.repo.trim()||S.meta.deployOk)p28=2;if(S.meta.repo.trim()&&S.meta.pages.trim())p28=3;if(p28===3&&S.meta.readmeOk&&cm>=S.meta.members.length)p28=4;
+ const rb=S.rub;let p29=1+(rb.ensayo?1:0)+(rb.todos?1:0)+(rb.cronometro?1:0);
+ const pDef=1+(rb.defensa?3:0);
+ const rows=[['2.1','Interpretación del plano',5,p21,'view:plan'],['2.2','Trazado y norma (≤ 90 m)',15,p22,'view:links'],['2.3','Cubicación',15,p23,'view:cubic'],['2.4','Presupuesto',10,p24,'view:budget'],['2.5','Red inalámbrica',10,p25,'view:wifi'],['2.6','Gantt y plan de trabajo',10,p26,'view:gantt'],['2.7','Riesgos y seguridad',5,p27,'view:risks'],['2.8','GitHub y Cloudflare',10,p28,'view:delivery'],['2.9','Calidad de la exposición',5,p29,'view:delivery'],['2.9','Defensa oral (individual)',15,pDef,'view:delivery']].map(([k,n,w,p,go])=>({k,n,w,p,go,score:p*w}));
+ const tot=rows.reduce((a,r)=>a+r.score,0),pct=tot/400*100,nota=pct>=60?4+3*(pct-60)/40:1+3*pct/60;
+ return{rows,tot,pct,nota}}
+
+/* ============ EDITOR DE PLANO ============ */
+const PV={svg:null,view:{x:0,y:0,w:1200,h:600},tool:'select',selId:null,drag:null,routing:null,calib:[],meas:[],areaD:null,space:false,cur:{x:0,y:0},fitDone:false,pan:null};
+const ST_COL={ok:'#38f59a',warn:'#ffc23d',err:'#ff4d6d',pend:'#8fa3bf',noscale:'#8fa3bf',norack:'#8fa3bf'};
+const T_COL={RK:'#ff3fd0',S:'#22e6ff',D:'#a45cff',AP:'#38f59a'};
+const T_NAME={RK:'Rack',S:'Salida simple',D:'Salida doble',AP:'Access Point'};
+const ICO={select:'<path d="M5 3l14 7-6 2-2 6z"/>',calib:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',RK:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 8h14M5 13h14M8 17h2"/>',S:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/>',D:'<rect x="3" y="7" width="18" height="10" rx="3"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/>',AP:'<path d="M5 10a10 10 0 0 1 14 0M8 13a6 6 0 0 1 8 0"/><circle cx="12" cy="17" r="1.5"/>',route:'<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6"/>',trunk:'<path d="M3 12h18"/><path d="M7 8v8M17 8v8" stroke-dasharray="2 2"/>',meas:'<path d="M4 20L20 4"/><path d="M4 20v-5M4 20h5M20 4v5M20 4h-5"/>',area:'<rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 3"/><path d="M9 12h6M12 9v6"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h9a6 6 0 0 1 0 12h-3"/>'};
+const TOOLS=[['select','Seleccionar / mover (V)','V'],['calib','Calibrar escala (E)','E'],0,['RK','Colocar rack (R)','R'],['S','Salida simple (S)','S'],['D','Salida doble (D)','D'],['AP','Access Point (A)','A'],0,['route','Trazar ruta de una salida (T)','T'],['trunk','Fijar pasillo troncal (P)','P'],['meas','Medir distancia (M)','M'],['area','Área de cobertura WiFi (W)','W'],['del','Eliminar (X)','X']];
+const HINTS={select:'Arrastra símbolos para moverlos. Arrastra el fondo para desplazar; rueda para zoom.',calib:'Haz clic en 2 puntos de una medida conocida (una puerta, una cota) e ingresa su distancia real.',RK:'Haz clic para ubicar un rack. Para el requisito de 90 m puedes usar más de uno.',S:'Haz clic para ubicar salidas simples (1 jack).',D:'Haz clic para ubicar salidas dobles (2 jacks, 2 cables).',AP:'Haz clic para ubicar Access Points (cielo o muro).',route:'Haz clic en una salida y luego en cada quiebre de la ruta. Enter o doble clic termina; Esc cancela.',trunk:'Haz clic sobre el pasillo para fijar la altura del troncal; las auto-rutas pasarán por ahí.',meas:'Haz clic en 2 puntos para medir una distancia en metros.',area:'Arrastra un rectángulo con el área que debe cubrir el WiFi. Clic derecho en la herramienta para restablecer.',del:'Haz clic sobre un símbolo para eliminarlo.'};
+const svgEl=()=>PV.svg,asp=()=>PV.svg.clientHeight/Math.max(1,PV.svg.clientWidth);
+const uW=()=>PV.view.w/Math.max(1,PV.svg.clientWidth);
+function toWorld(e){const p=PV.svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=PV.svg.getScreenCTM();if(!m)return{x:0,y:0};const q=p.matrixTransform(m.inverse());return{x:q.x,y:q.y}}
+function setView(v,noDraw){PV.view=v;v.h=v.w*asp();PV.svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);if(!noDraw)planDraw()}
+function fitView(){if(!PV.svg||!PV.svg.clientWidth)return;const w=S.plan.w||1200,h=S.plan.h||600,a=asp(),W=Math.max(w+60,(h+60)/a);setView({x:w/2-W/2,y:h/2-W*a/2,w:W,h:W*a});PV.fitDone=true}
+function nodeById(id){return S.nodes.find(n=>n.id===id)}
+function reflow(){const rs=racks();if(!rs.length)return;S.nodes.forEach(n=>{if(n.t!=='RK'&&n.auto){const r=rackOf(n);if(r)n.wp=autoWp(n,r);n.routed=true}})}
+function mkNode(t,x,y,room=''){const pre={RK:'RK',S:'S',D:'D',AP:'AP'}[t];S.seq[t]=(S.seq[t]||0)+1;const n={id:uid(),t,label:`${pre}-${pad(S.seq[t])}`,x,y,wp:[],routed:false,auto:false,rack:'auto',room,note:''};
+ if(t!=='RK'&&S.ui.autoRoute!==false){const r=nearestRack(n);if(r){n.wp=autoWp(n,r);n.routed=true;n.auto=true}}S.nodes.push(n);return n}
+function symbol(n,u,st,sel,lenTxt,o){
+ const c=T_COL[n.t],x=n.x,y=n.y;let s=`<g data-nid="${n.id}" style="cursor:${PV.tool==='select'?'grab':'pointer'}"><circle cx="${x}" cy="${y}" r="${17*u}" fill="transparent"/>`;
+ if(n.t==='RK'){s+=`<circle class="ring" cx="${x}" cy="${y}" r="${13*u}" fill="none" stroke="${c}" stroke-width="${1.4*u}"/><rect x="${x-11*u}" y="${y-13*u}" width="${22*u}" height="${26*u}" rx="${3*u}" fill="#1b0a24" stroke="${c}" stroke-width="${1.9*u}"/>`;for(let i=-1;i<=1;i++)s+=`<line x1="${x-7*u}" x2="${x+7*u}" y1="${y+i*6*u}" y2="${y+i*6*u}" stroke="${c}" stroke-width="${1.3*u}"/>`;s+=`<circle cx="${x+5*u}" cy="${y+8.5*u}" r="${1.4*u}" fill="${c}"/>`}
+ else{const rc=ST_COL[st]||'#8fa3bf';s+=`<circle cx="${x}" cy="${y}" r="${(n.t==='D'?15:13)*u}" fill="none" stroke="${rc}" stroke-width="${1.6*u}" opacity=".85"/>`;if(st==='err'&&!o.print)s+=`<circle class="ring" cx="${x}" cy="${y}" r="${12*u}" fill="none" stroke="${rc}" stroke-width="${1.6*u}"/>`;
+  if(n.t==='S')s+=`<circle cx="${x}" cy="${y}" r="${8*u}" fill="rgba(34,230,255,.16)" stroke="${c}" stroke-width="${1.7*u}"/><circle cx="${x}" cy="${y}" r="${2.6*u}" fill="${c}"/>`;
+  if(n.t==='D')s+=`<rect x="${x-11*u}" y="${y-6.5*u}" width="${22*u}" height="${13*u}" rx="${4*u}" fill="rgba(164,92,255,.18)" stroke="${c}" stroke-width="${1.7*u}"/><circle cx="${x-5*u}" cy="${y}" r="${2.3*u}" fill="${c}"/><circle cx="${x+5*u}" cy="${y}" r="${2.3*u}" fill="${c}"/>`;
+  if(n.t==='AP'){const arc=r=>`M${x-r*.8} ${y-r*.35} A${r} ${r} 0 0 1 ${x+r*.8} ${y-r*.35}`;s+=`<circle cx="${x}" cy="${y}" r="${9.5*u}" fill="rgba(56,245,154,.12)" stroke="${c}" stroke-width="${1.6*u}"/><path d="${arc(4.3*u)}" fill="none" stroke="${c}" stroke-width="${1.5*u}" stroke-linecap="round"/><path d="${arc(7.4*u)}" fill="none" stroke="${c}" stroke-width="${1.5*u}" stroke-linecap="round"/><circle cx="${x}" cy="${y+3.2*u}" r="${1.6*u}" fill="${c}"/>`}}
+ if(sel)s+=`<circle cx="${x}" cy="${y}" r="${20*u}" fill="none" stroke="#fff" stroke-width="${1.3*u}" stroke-dasharray="${4*u} ${3*u}"/>`;
+ if(o.lbl){const tx=esc(n.label)+(lenTxt?` · ${lenTxt}`:''),ly=y+(n.t==='RK'?26:25)*u;if(o.print)s+=`<rect x="${x-(tx.length*3.3+4)*u}" y="${ly-9.5*u}" width="${(tx.length*6.6+8)*u}" height="${13*u}" rx="${3*u}" fill="rgba(255,255,255,.9)" stroke="#556" stroke-width="${.6*u}"/><text x="${x}" y="${ly}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${10*u}" fill="#0a1a2a" font-weight="700">${tx}</text>`;else s+=`<text x="${x}" y="${ly}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${10.5*u}" fill="#d9e7f7" stroke="#050810" stroke-width="${3*u}" paint-order="stroke">${tx}</text>`}
+ return s+'</g>'}
+function planLayers(o){
+ const u=o.u,links=o.links,L=o.layers||S.ui.layers,sc=ppm(),stOf={},rk={ok:1,pend:2,warn:3,err:4},SEL=o.nosel?null:PV.selId;
+ links.forEach(l=>{const c=stOf[l.node.id];if(!c||(rk[l.status]||0)>(rk[c.status]||0))stOf[l.node.id]=l});
+ let cov='',area='',tr='',rt='',nd='';
+ if(S.area)area=`<rect x="${S.area.x}" y="${S.area.y}" width="${S.area.w}" height="${S.area.h}" fill="rgba(34,230,255,.05)" stroke="#22e6ff" stroke-width="${1.3*u}" stroke-dasharray="${8*u} ${6*u}"/>`;
+ if(L.tr&&S.P.trunkY!=null)tr=`<line x1="0" x2="${S.plan.w}" y1="${S.P.trunkY}" y2="${S.P.trunkY}" stroke="#a45cff" stroke-width="${1.3*u}" stroke-dasharray="${10*u} ${6*u}" opacity=".7"/><text x="${12*u}" y="${S.P.trunkY-6*u}" font-size="${10*u}" font-family="JetBrains Mono,monospace" fill="#c9a4ff">PASILLO TRONCAL</text>`;
+ if(L.cov&&sc)outlets().filter(n=>n.t==='AP').forEach(a=>{cov+=`<circle cx="${a.x}" cy="${a.y}" r="${S.P.wifiRadius*sc}" fill="url(#covg)" stroke="#38f59a" stroke-width="${1.2*u}" stroke-dasharray="${5*u} ${5*u}" opacity=".9"/>`});
+ if(L.rt)outlets().forEach(n=>{const r=rackOf(n);if(!r)return;const l=stOf[n.id],st=l?l.status:'pend',col=ST_COL[st],p=polyOf(n,r),d='M'+p.map(q=>`${q.x} ${q.y}`).join(' L');
+  rt+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${5*u}" opacity=".13" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${(SEL===n.id?2.4:1.5)*u}" stroke-linejoin="round" stroke-linecap="round" ${n.routed?(o.print?'':'class="flow" style="stroke-dasharray:'+7*u+' '+7*u+'"'):`stroke-dasharray="${3*u} ${5*u}" opacity=".6"`}/>`});
+ S.nodes.forEach(n=>{const l=stOf[n.id];nd+=symbol(n,u,l?l.status:'ok',SEL===n.id,(L.lbl&&l&&l.tot!=null)?num(l.tot)+' m':'',{lbl:L.lbl,print:o.print})});
+ return{cov,area,tr,rt,nd}}
+function planDraw(){
+ if(!PV.svg)return;const u=uW(),c=C(),Ls=planLayers({u,links:c.links});
+ $('#gCov').innerHTML=Ls.cov;$('#gArea').innerHTML=Ls.area;$('#gTr').innerHTML=Ls.tr;$('#gRt').innerHTML=Ls.rt;$('#gNd').innerHTML=Ls.nd;
+ let ui='';const pt=(p,col)=>`<circle cx="${p.x}" cy="${p.y}" r="${4*u}" fill="${col}" stroke="#000" stroke-width="${u}"/>`;
+ const n=PV.selId&&nodeById(PV.selId);if(n&&n.t!=='RK'&&PV.tool!=='route')(n.wp||[]).forEach((w,i)=>{ui+=`<rect data-wp="${n.id}:${i}" x="${w.x-4.5*u}" y="${w.y-4.5*u}" width="${9*u}" height="${9*u}" fill="#fff" stroke="#a45cff" stroke-width="${1.5*u}" style="cursor:move"/>`});
+ if(PV.routing){const rn=nodeById(PV.routing.id),r=rn&&rackOf(rn);if(r){const p=[{x:r.x,y:r.y},...PV.routing.pts,PV.cur];ui+=`<path d="M${p.map(q=>q.x+' '+q.y).join(' L')}" fill="none" stroke="#ff3fd0" stroke-width="${2*u}" stroke-dasharray="${6*u} ${4*u}"/>`;PV.routing.pts.forEach(q=>ui+=pt(q,'#ff3fd0'))}}
+ if(PV.calib.length){PV.calib.forEach(q=>ui+=pt(q,'#ffc23d'));if(PV.calib[1])ui+=`<line x1="${PV.calib[0].x}" y1="${PV.calib[0].y}" x2="${PV.calib[1].x}" y2="${PV.calib[1].y}" stroke="#ffc23d" stroke-width="${2*u}"/>`}
+ if(PV.meas.length){const a=PV.meas[0],b=PV.meas[1]||PV.cur;PV.meas.forEach(q=>ui+=pt(q,'#22e6ff'));ui+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#22e6ff" stroke-width="${2*u}" stroke-dasharray="${5*u} ${4*u}"/>`;const m=ppm()?dist(a,b)/ppm():null;ui+=`<text x="${(a.x+b.x)/2}" y="${(a.y+b.y)/2-8*u}" text-anchor="middle" font-size="${12*u}" font-family="JetBrains Mono,monospace" fill="#22e6ff" stroke="#050810" stroke-width="${3*u}" paint-order="stroke">${m!=null?num(m,2)+' m':num(dist(a,b),0)+' px'}</text>`}
+ if(PV.areaD){const a=PV.areaD;ui+=`<rect x="${Math.min(a.x0,a.x1)}" y="${Math.min(a.y0,a.y1)}" width="${Math.abs(a.x1-a.x0)}" height="${Math.abs(a.y1-a.y0)}" fill="rgba(34,230,255,.08)" stroke="#22e6ff" stroke-width="${1.4*u}" stroke-dasharray="${6*u} ${4*u}"/>`}
+ if(PV.sug){ui+=`<g><circle cx="${PV.sug.x}" cy="${PV.sug.y}" r="${22*u}" fill="rgba(255,63,208,.12)" stroke="#ff3fd0" stroke-width="${1.6*u}" stroke-dasharray="${5*u} ${4*u}"/><text x="${PV.sug.x}" y="${PV.sug.y-28*u}" text-anchor="middle" font-size="${10.5*u}" font-family="JetBrains Mono,monospace" fill="#ff8be6" stroke="#050810" stroke-width="${3*u}" paint-order="stroke">2º RACK SUGERIDO</text></g>`}
+ $('#gUi').innerHTML=ui;scaleBar();
+}
+function scaleBar(){const sc=ppm(),el=$('#pScale');if(!el)return;if(!sc){el.innerHTML='<span style="color:var(--amber)">sin escala · usa Calibrar (E)</span>';return}const u=uW();let m=[1,2,5,10,20,50,100].find(k=>k*sc/u>=70)||100;el.innerHTML=`<div class="scalebar"><i style="width:${m*sc/u}px"></i><span>${m} m</span></div>`}
+function planHud(){const sc=ppm(),p=PV.cur;$('#pHud2').textContent=sc?`x ${num(p.x/sc)} m · y ${num(p.y/sc)} m`:`x ${Math.round(p.x)} px · y ${Math.round(p.y)} px`;$('#pZoom').textContent=S.plan.w?Math.round(S.plan.w/PV.view.w*100)+'%':''}
+function setTool(t){PV.tool=t;PV.routing=null;PV.calib=[];PV.meas=[];PV.areaD=null;$$('.tl',$('#pTools')).forEach(b=>b.classList.toggle('on',b.dataset.tool===t));const cv=$('#pCanvas');cv.className='canvas t-'+t;$('#pHint').textContent=HINTS[t]||'';planDraw()}
+function selectNode(id){PV.selId=id;planDraw();inspector()}
+function delNode(id){mutate(S=>{S.nodes=S.nodes.filter(n=>n.id!==id);S.nodes.forEach(n=>{if(n.rack===id)n.rack='auto'});reflow()});if(PV.selId===id)PV.selId=null}
+function planImage(){const g=$('#gImg');g.innerHTML=S.plan.src?`<image href="${S.plan.src}" x="0" y="0" width="${S.plan.w}" height="${S.plan.h}" style="${S.plan.invert?'filter:invert(1) hue-rotate(180deg) brightness(.9)':''}"/>`:'';$('#pEmpty').classList.toggle('hidden',!!S.plan.src)}
+function loadPlanFile(f){if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const M=2600,k=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);const src=cv.toDataURL('image/jpeg',.88);mutate(S=>{S.plan={...S.plan,src,w:cv.width,h:cv.height,pxPerM:null,name:f.name,demo:false};S.area=null;S.nodes.forEach(n=>n.wp=[])});PV.fitDone=false;planImage();fitView();toast('Plano cargado. Ahora calibra la escala (E).','ok')};im.onerror=()=>toast('No se pudo leer la imagen. Exporta el plano a PNG/JPG.','err');im.src=rd.result};rd.readAsDataURL(f)}
+async function doCalib(a,b){const px=dist(a,b);const v=await ask('Calibrar escala',`<p style="margin-bottom:10px;color:var(--muted)">Los puntos están a <b class="mono">${Math.round(px)} px</b>. ¿Cuántos metros reales hay entre ellos?</p><label class="f">Distancia real (m)</label><input name="m" type="number" step="0.01" min="0.01" placeholder="p. ej. 5">`,'Aplicar escala');PV.calib=[];if(v&&+v.m>0){mutate(S=>{S.plan.pxPerM=px/+v.m});toast(`Escala: 1 m = ${num(px/+v.m,2)} px`,'ok')}else planDraw()}
+function buildDemo(){
+ const k=14,o=40,X=m=>o+m*k;const old=S.meta.members;S=DEF();S.catalog=CATALOG.map(c=>({...c}));S.labor=LABOR.map(l=>({...l}));S.risks=RISKS0.map(r=>({...r}));S.projStart=isoDate(nextMonday());S.meta.members=old;
+ S.meta.name='Oficina corporativa 80 × 26 m (caso demo)';S.meta.client='Cliente demo S.A.';S.meta.site='Edificio de un piso, 12 recintos y pasillo central';
+ S.plan={src:demoPlanSVG(),w:80*k+2*o,h:26*k+2*o,pxPerM:k,invert:false,name:'plano-demo',demo:true};S.P.trunkY=X(13);S.req={single:10,double:6,ap:6,notes:'Una salida simple por puesto fijo, dobles en zonas open space y 6 AP en el pasillo para cobertura de al menos 85% del edificio.'};S.P.coverTarget=85;S.area={x:o,y:o,w:80*k,h:26*k};
+ S.P.rackJust='El rack se ubica en la Sala TI, dentro del edificio, junto a la entrada eléctrica y con acceso al pasillo troncal, que concentra los recorridos hacia ambos costados.';
+ S.P.holguraJust='Se suman bajadas verticales por salida y rack, y holgura de servicio (0,5 m en la salida, 1,0 m en el rack) para re-terminar. Merma de 10% por cortes, errores y puntas de bobina.';
+ S.P.wifiJust='Seis AP sobre el pasillo troncal, separados ~13 m, con radio referencial de 12 m, para cubrir las 12 salas con traslape. Meta del cliente: 85% del edificio; el modelo no considera muros, por eso se validará en sitio.';
+ S.method='Cascada con ruta crítica: la canalización y el tendido de cable son secuenciales (no se puede tender sin canalización), mientras que el montaje del rack corre en paralelo. Se prioriza la certificación al final para validar los 90 m.';
+ S.ui.autoRoute=true;DEMO_NODES.forEach(([t,mx,my,room])=>mkNode(t,X(mx),X(my),room));reflow();REV++;S.tasks=genTasks();
+ S.risks.forEach(r=>{});['epp','alt','par','ele','sep'].forEach(k=>S.safety[k]=true);
+ S.catalog.forEach(c=>{})}
+/* ---- vista ---- */
+function planInspHTML(){
+ const n=PV.selId&&nodeById(PV.selId),c=C(),st=linkStats(c.links),L=S.ui.layers,sc=ppm();
+ let h=`<h4>Plano</h4><div class="row" style="margin-bottom:10px"><button class="btn sm" data-act="plan-up">Cargar plano</button><button class="btn sm" data-act="demo">Caso demo</button><button class="btn sm" data-act="fit">Ajustar vista</button></div>
+ <div class="note ${sc?'ok':'warn'}" style="margin-bottom:12px">${sc?`Escala: <b class="mono">1 m = ${num(sc,2)} px</b> <button class="btn sm" data-act="tool:calib" style="margin-left:6px">Recalibrar</button>`:'<b>Falta calibrar la escala.</b> Sin ella no se pueden calcular metros. Usa la herramienta de regla (E) sobre una medida conocida.'}</div>
+ <div class="lyr"><label><input type="checkbox" data-layer="rt" ${L.rt?'checked':''}>Rutas</label><label><input type="checkbox" data-layer="lbl" ${L.lbl?'checked':''}>Etiquetas</label><label><input type="checkbox" data-layer="cov" ${L.cov?'checked':''}>Cobertura WiFi</label><label><input type="checkbox" data-layer="tr" ${L.tr?'checked':''}>Pasillo</label><label><input type="checkbox" data-pl="invert" ${S.plan.invert?'checked':''}>Invertir plano</label><label><input type="checkbox" data-pl="auto" ${S.ui.autoRoute!==false?'checked':''}>Auto-trazar</label></div>`;
+ if(n){const l=c.links.filter(x=>x.node===n);h+=`<div class="hr"></div><h4>${T_NAME[n.t]} <span class="badge b-pend">${esc(n.label)}</span></h4>
+  <div class="fld"><label class="f">Etiqueta</label><input data-nf="label" value="${esc(n.label)}"></div>
+  <div class="fld"><label class="f">Recinto / ubicación</label><input data-nf="room" value="${esc(n.room||'')}" placeholder="p. ej. Oficina gerencia"></div>`;
+  if(n.t!=='RK'){h+=`<div class="fld"><label class="f">Rack asignado</label><select data-nf="rack"><option value="auto" ${n.rack==='auto'?'selected':''}>Automático (más cercano)</option>${racks().map(r=>`<option value="${r.id}" ${n.rack===r.id?'selected':''}>${esc(r.label)}</option>`).join('')}</select></div>
+   <div class="row" style="margin-bottom:8px"><button class="btn sm" data-act="autoroute">Auto-ruta</button><button class="btn sm" data-act="tool:route">Trazar a mano</button></div>
+   ${l.length?l.map(x=>`<div class="note ${x.status==='err'?'err':x.status==='warn'?'warn':'ok'}" style="margin-bottom:6px"><span class="mono">${esc(x.id)}</span>: horizontal <b class="mono">${num(x.h)} m</b> + bajadas <b class="mono">${num(x.v)} m</b> + holgura <b class="mono">${num(x.sl)} m</b> = <b class="mono">${num(x.tot)} m</b> ${x.est?'(estimado, sin trazar)':''}</div>`).join(''):''}`}
+  h+=`<div class="fld"><label class="f">Justificación de ubicación</label><textarea data-nf="note" placeholder="¿Por qué aquí? (requerimiento del cliente, cercanía, acceso…)">${esc(n.note||'')}</textarea></div><button class="btn dng sm" data-act="delnode:${n.id}">Eliminar ${esc(n.label)}</button>`}
+ else h+=`<div class="hr"></div><h4>Resumen</h4><div class="legend" style="margin-bottom:12px"><div>Racks: <b class="mono">${racks().length}</b></div><div>Simples: <b class="mono">${c.cub.nS}</b></div><div>Dobles: <b class="mono">${c.cub.nD}</b></div><div>AP: <b class="mono">${c.cub.nAP}</b></div><div>Enlaces: <b class="mono">${st.n}</b></div><div>Máx.: <b class="mono">${st.max!=null?num(st.max)+' m':'—'}</b></div></div><div class="note" style="margin-bottom:8px">Selecciona un símbolo para ver su cálculo de longitud y justificar su ubicación.</div><button class="btn sm" data-act="autoroute-all">Auto-trazar todas las salidas</button>`;
+ h+=`<div class="hr"></div><h4>Simbología</h4><div class="legend"><div><svg width="22" height="22" viewBox="-14 -14 28 28"><rect x="-8" y="-10" width="16" height="20" rx="3" fill="#1b0a24" stroke="#ff3fd0" stroke-width="1.6"/><path d="M-5 -5h10M-5 0h10M-5 5h10" stroke="#ff3fd0"/></svg>Rack</div><div><svg width="22" height="22" viewBox="-14 -14 28 28"><circle r="8" fill="rgba(34,230,255,.16)" stroke="#22e6ff" stroke-width="1.6"/><circle r="2.5" fill="#22e6ff"/></svg>Salida simple</div><div><svg width="22" height="22" viewBox="-14 -14 28 28"><rect x="-10" y="-6" width="20" height="12" rx="4" fill="rgba(164,92,255,.18)" stroke="#a45cff" stroke-width="1.6"/><circle cx="-4.5" r="2.2" fill="#a45cff"/><circle cx="4.5" r="2.2" fill="#a45cff"/></svg>Salida doble</div><div><svg width="22" height="22" viewBox="-14 -14 28 28"><circle r="9" fill="rgba(56,245,154,.12)" stroke="#38f59a" stroke-width="1.6"/><path d="M-6 -2A7 7 0 0 1 6 -2M-3 0A4 4 0 0 1 3 0" fill="none" stroke="#38f59a" stroke-width="1.5"/><circle cy="3" r="1.5" fill="#38f59a"/></svg>Access Point</div></div>
+ <div class="legend" style="margin-top:8px"><div><i style="width:14px;height:3px;background:#38f59a;display:inline-block"></i>≤ ${S.P.warnAt} m</div><div><i style="width:14px;height:3px;background:#ffc23d;display:inline-block"></i>${S.P.warnAt}–${S.P.maxLink} m</div><div><i style="width:14px;height:3px;background:#ff4d6d;display:inline-block"></i>> ${S.P.maxLink} m</div><div><i style="width:14px;height:3px;background:#8fa3bf;display:inline-block"></i>sin trazar</div></div>`;
+ return h}
+function inspector(){const e=$('#pInsp');if(e)e.innerHTML=planInspHTML()}
+function planChips(){const c=C(),st=linkStats(c.links);$('#pTop').innerHTML=`<span class="chip ${ppm()?'ok':'warn'}">${ppm()?'escala calibrada':'sin escala'}</span><span class="chip ${st.cnt.err?'err':st.cnt.pend||!st.n?'warn':'ok'}">${st.n?(st.cnt.err?st.cnt.err+' enlace(s) > '+S.P.maxLink+' m':st.cnt.pend?st.cnt.pend+' sin trazar':'todos ≤ '+S.P.maxLink+' m'):'sin enlaces'}</span><span class="chip">${st.max!=null?'máx '+num(st.max)+' m':'máx —'}</span>`}
+function mountPlan(){
+ const v=$('#v-plan');v.classList.add('noscroll');
+ v.innerHTML=`<div class="planwrap"><div class="tools" id="pTools">${TOOLS.map(t=>t?`<div class="tl" data-tool="${t[0]}" data-tip="${t[1]}"><svg viewBox="0 0 24 24">${ICO[t[0]]}</svg><kbd>${t[2]}</kbd></div>`:'<div class="tsep"></div>').join('')}<div class="tsep"></div><div class="tl" data-act="fit" data-tip="Ajustar vista"><svg viewBox="0 0 24 24">${ICO.fit}</svg></div><div class="tl" data-act="undo" data-tip="Deshacer (Ctrl+Z)"><svg viewBox="0 0 24 24">${ICO.undo}</svg></div></div>
+ <div class="canvas t-select" id="pCanvas"><svg id="pSvg" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="covg"><stop offset="0" stop-color="#38f59a" stop-opacity=".30"/><stop offset="1" stop-color="#38f59a" stop-opacity=".04"/></radialGradient></defs><g id="gImg"></g><g id="gCov"></g><g id="gArea"></g><g id="gTr"></g><g id="gRt"></g><g id="gNd"></g><g id="gUi"></g></svg>
+ <div class="cv-top" id="pTop"></div><div class="cv-hud"><span id="pScale"></span><span id="pHud2"></span><span id="pZoom"></span></div><div class="cv-hint" id="pHint"></div>
+ <div class="cv-empty" id="pEmpty"><div><h3 style="font:700 18px var(--sans);margin-bottom:8px">Carga el plano arquitectónico</h3><p style="color:var(--muted);margin-bottom:16px;line-height:1.55">Sube el plano como imagen (PNG/JPG; si es PDF, expórtalo a imagen). Luego calibra la escala con una medida conocida y empieza a ubicar rack, salidas y APs.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="plan-up">Subir plano</button><button class="btn" data-act="demo">Ver caso demo</button></div></div></div></div>
+ <div class="insp" id="pInsp"></div></div>`;
+ PV.svg=$('#pSvg');const svg=PV.svg;
+ $('#pTools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b)setTool(b.dataset.tool)});
+ $('#pTools').addEventListener('contextmenu',e=>{if(e.target.closest('[data-tool="area"]')){e.preventDefault();mutate(S=>{S.area=null})}});
+ svg.addEventListener('wheel',e=>{e.preventDefault();const p=toWorld(e),f=e.deltaY<0?.85:1.18,v=PV.view,nw=clamp(v.w*f,40,(S.plan.w||1200)*6),fx=(p.x-v.x)/v.w,fy=(p.y-v.y)/v.h;setView({x:p.x-fx*nw,y:p.y-fy*nw*asp(),w:nw,h:nw*asp()})},{passive:false});
+ svg.addEventListener('pointerdown',e=>{if(e.button===2)return;const p=toWorld(e);PV.cur=p;const hit=e.target.closest('[data-nid]'),wph=e.target.closest('[data-wp]'),t=PV.tool;
+  if(e.button===1||PV.space){startPan(e);return}
+  if(t==='select'){if(wph){const[id,i]=wph.dataset.wp.split(':');PV.drag={type:'wp',id,i:+i,h:false};svg.setPointerCapture(e.pointerId);return}
+   if(hit){const n=nodeById(hit.dataset.nid);PV.selId=n.id;PV.drag={type:'node',id:n.id,dx:p.x-n.x,dy:p.y-n.y,h:false};svg.setPointerCapture(e.pointerId);planDraw();inspector();return}
+   startPan(e,true);return}
+  if(['RK','S','D','AP'].includes(t)){if(!S.plan.src){toast('Primero carga un plano','warn');return}let nn;mutate(S=>{nn=mkNode(t,p.x,p.y);if(t==='RK')reflow()});PV.selId=nn.id;planDraw();inspector();return}
+  if(t==='calib'){PV.calib.push(p);if(PV.calib.length===2)doCalib(PV.calib[0],PV.calib[1]);else planDraw();return}
+  if(t==='meas'){if(PV.meas.length>=2)PV.meas=[];PV.meas.push(p);planDraw();return}
+  if(t==='trunk'){mutate(S=>{S.P.trunkY=p.y;reflow()});toast('Pasillo troncal fijado','ok');return}
+  if(t==='area'){PV.areaD={x0:p.x,y0:p.y,x1:p.x,y1:p.y};svg.setPointerCapture(e.pointerId);return}
+  if(t==='del'){if(hit)delNode(hit.dataset.nid);return}
+  if(t==='route'){if(!PV.routing){if(hit){const n=nodeById(hit.dataset.nid);if(n&&n.t!=='RK'){PV.routing={id:n.id,pts:[]};PV.selId=n.id;$('#pHint').textContent='Clic en cada quiebre. Enter o doble clic en la salida para terminar; Esc cancela.';planDraw()}else toast('Elige una salida o AP, no un rack','warn')}}
+   else{if(hit&&hit.dataset.nid===PV.routing.id){finishRoute();return}PV.routing.pts.push(p);planDraw()}return}});
+ svg.addEventListener('pointermove',e=>{const p=toWorld(e);PV.cur=p;planHud();const d=PV.drag;
+  if(PV.pan){const v=PV.view,k=v.w/svg.clientWidth;PV.pan.moved=true;setView({x:PV.pan.vx-(e.clientX-PV.pan.sx)*k,y:PV.pan.vy-(e.clientY-PV.pan.sy)*k,w:v.w,h:v.h});return}
+  if(d){if(!d.h){pushHist();d.h=true}if(d.type==='node'){const n=nodeById(d.id);n.x=p.x-d.dx;n.y=p.y-d.dy;if(n.t==='RK')reflow();else if(n.auto){const r=rackOf(n);if(r)n.wp=autoWp(n,r)}}else{const n=nodeById(d.id);n.wp[d.i]={x:p.x,y:p.y};n.auto=false;n.routed=true}REV++;planDraw();return}
+  if(PV.areaD){PV.areaD.x1=p.x;PV.areaD.y1=p.y;planDraw();return}
+  if(PV.routing||PV.meas.length===1)planDraw()});
+ svg.addEventListener('pointerup',e=>{const d=PV.drag;if(PV.pan){const m=PV.pan.moved,clr=PV.pan.clr;PV.pan=null;PV.canvasPan(false);if(!m&&clr&&PV.selId){PV.selId=null;planDraw();inspector()}return}
+  if(d){PV.drag=null;if(d.h){save();refresh(true)}return}
+  if(PV.areaD){const a=PV.areaD;PV.areaD=null;const w=Math.abs(a.x1-a.x0),h=Math.abs(a.y1-a.y0);if(w>10&&h>10)mutate(S=>{S.area={x:Math.min(a.x0,a.x1),y:Math.min(a.y0,a.y1),w,h}});else planDraw()}});
+ svg.addEventListener('dblclick',e=>{if(PV.routing){finishRoute()}});
+ PV.canvasPan=on=>$('#pCanvas').classList.toggle('panning',on);
+ new ResizeObserver(()=>{if(S.plan.src&&!PV.fitDone)fitView();else if(PV.svg.clientWidth)setView({...PV.view})}).observe($('#pCanvas'));
+ $('#pInsp').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.layer){mutate(S=>{S.ui.layers[t.dataset.layer]=t.checked},{hist:false})}
+  else if(t.dataset.pl==='invert'){mutate(S=>{S.plan.invert=t.checked},{hist:false});planImage()}
+  else if(t.dataset.pl==='auto'){mutate(S=>{S.ui.autoRoute=t.checked},{hist:false})}
+  else if(t.dataset.nf){const n=nodeById(PV.selId);if(n)mutate(S=>{n[t.dataset.nf]=t.value;if(t.dataset.nf==='rack')reflow()})}});
+ setTool('select');}
+function startPan(e,clr){PV.pan={sx:e.clientX,sy:e.clientY,vx:PV.view.x,vy:PV.view.y,moved:false,clr};PV.svg.setPointerCapture(e.pointerId);PV.canvasPan(true)}
+function finishRoute(){const r=PV.routing;if(!r)return;const n=nodeById(r.id);if(n){mutate(S=>{n.wp=r.pts.slice();n.routed=true;n.auto=false})}PV.routing=null;setTool('select');selectNode(n&&n.id)}
+function autoRouteSel(){const n=nodeById(PV.selId);if(!n||n.t==='RK')return;const r=rackOf(n);if(!r)return toast('Coloca un rack primero','warn');mutate(S=>{n.wp=autoWp(n,r);n.routed=true;n.auto=true})}
+function autoRouteAll(){if(!racks().length)return toast('Coloca un rack primero','warn');mutate(S=>{S.nodes.forEach(n=>{if(n.t!=='RK'){const r=rackOf(n);n.wp=autoWp(n,r);n.routed=true;n.auto=true}})});toast('Todas las salidas trazadas','ok')}
+function updatePlan(){if(!PV.svg)return;planImage();if(!PV.fitDone&&S.plan.src)fitView();planChips();planDraw();inspector();planHud()}
+
+/* ============ VISTAS (1/2) ============ */
+const views={};
+const hdr=(t,tag,sub,extra='')=>`<h2 class="vt"><em>${tag}</em>${t}<span class="sp"></span>${extra}</h2><p class="sub">${sub}</p>`;
+const fld=(label,path,o={})=>{const v=getPath(S,path);return`<div class="fld"><label class="f">${label}</label><input type="${o.n?'number':'text'}" ${o.n?`step="${o.step||'any'}"`:''} data-b="${path}" data-ty="${o.n?(o.nul?'nn':'n'):'s'}" value="${v==null?'':esc(v)}" ${o.ph?`placeholder="${esc(o.ph)}"`:''}>${o.help?`<small>${o.help}</small>`:''}</div>`};
+const tarea=(label,path,ph,help)=>`<div class="fld"><label class="f">${label}</label><textarea data-b="${path}" data-ty="s" placeholder="${esc(ph||'')}">${esc(getPath(S,path)||'')}</textarea>${help?`<small>${help}</small>`:''}</div>`;
+const sel=(path,opts,cur)=>`<select data-b="${path}" data-ty="${typeof opts[0][0]==='number'?'n':'s'}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(cur)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+const srcBadge=(s,st)=>s==='LK'?'<span class="badge b-lk">LK</span>':s==='EXT'?`<span class="badge b-ext">EXTERNO${st?' · '+esc(st):''}</span>`:'<span class="badge b-est">ESTIMADO</span>';
+const BUDOPEN=new Set();
+const priceIn=code=>{const c=catOf(code);return c?`<input type="number" class="pin ${c.price>0?'':'nop'}" min="0" data-cat="${esc(code)}" value="${c.price>0?c.price:''}" placeholder="ingresar">`:''};
+const srcCell=code=>{const c=catOf(code);if(!c)return'';const o=CATALOG.find(x=>x.code===code),lnk=(c.src==='EXT'?c.eurl:c.url)||'',ok=/^https?:\/\//i.test(lnk);
+ return`${c.price>0?srcBadge(c.src,c.store):'<span class="badge b-oos">SIN PRECIO</span>'} ${c.oos?'<span class="badge b-oos">agotado en LK</span>':''} ${ok?`<a href="${esc(lnk)}" target="_blank" rel="noopener" class="tag">ficha</a>`:''}<details class="srced" data-sd="${esc(code)}" ${BUDOPEN.has(code)?'open':''}><summary>✎ precio / fuente</summary><div><select data-csrc="${esc(code)}"><option value="LK" ${c.src==='LK'?'selected':''}>LK (lk.cl)</option><option value="EXT" ${c.src==='EXT'?'selected':''}>Tienda externa</option><option value="EST" ${c.src==='EST'?'selected':''}>Estimado / cotización</option></select><input type="text" data-cstore="${esc(code)}" value="${esc(c.store||'')}" placeholder="Tienda (ej. Sodimac, MercadoLibre)"><input type="text" data-ceurl="${esc(code)}" value="${esc(c.eurl||'')}" placeholder="https:// enlace al producto"><label class="tag"><input type="checkbox" data-coos="${esc(code)}" ${c.oos?'checked':''}> Agotado en LK</label></div></details>`};
+const stBadge=s=>({ok:'<span class="badge b-ok">OK</span>',warn:'<span class="badge b-warn">AL LÍMITE</span>',err:'<span class="badge b-err">EXCEDE</span>',pend:'<span class="badge b-pend">SIN TRAZAR</span>',noscale:'<span class="badge b-pend">SIN ESCALA</span>',norack:'<span class="badge b-pend">SIN RACK</span>'}[s]);
+function countUp(root){$$('[data-count]',root).forEach(el=>{const to=+el.dataset.count,f=el.dataset.fmt,d=+el.dataset.d||0,t0=performance.now(),dur=900;const fmt=v=>f==='clp'?clp(v):f==='m'?num(v,d)+' m':num(v,d);if(matchMedia('(prefers-reduced-motion:reduce)').matches||isNaN(to)){el.textContent=isNaN(to)?'—':fmt(to);return}const tick=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
+function planSVG(o={}){const w=S.plan.w||1200,h=S.plan.h||600,u=w/(o.k||950),c=C();const L={...S.ui.layers,cov:!!o.cov,lbl:true,rt:true,tr:false};const ls=planLayers({u,links:c.links,layers:L,print:!!o.print,nosel:true});
+ return`<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;background:${o.print?'#fff':'#050810'};border-radius:10px;display:block" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="covg"><stop offset="0" stop-color="#38f59a" stop-opacity=".30"/><stop offset="1" stop-color="#38f59a" stop-opacity=".04"/></radialGradient></defs>${S.plan.src?`<image href="${S.plan.src}" width="${w}" height="${h}" style="${S.plan.invert?'filter:invert(1) hue-rotate(180deg) brightness(.9)':''}"/>`:''}${ls.cov}${ls.area}${ls.rt}${ls.nd}</svg>`}
+/* ---------- PANEL ---------- */
+views.panel={mount(el){},update(el){
+ const c=C(),st=linkStats(c.links),rub=c.rub,cub=c.cub,bud=c.bud,out=outlets(),R=S.req,w=c.wifi;
+ const steps=[['Cargar plano',!!S.plan.src,'Imagen del plano arquitectónico','plan'],['Calibrar escala',!!ppm(),'Medida conocida → px por metro','plan'],['Ubicar rack y salidas',racks().length>0&&out.length>0,`${racks().length} rack · ${out.length} salidas/AP`,'plan'],['Trazar rutas en estrella',out.length>0&&out.every(n=>n.routed),'Cada salida llega al rack','plan'],['Validar 90 m',st.n>0&&st.cnt.err===0&&st.cnt.pend===0,st.cnt.err?`${st.cnt.err} enlace(s) exceden`:'Tabla de enlaces','links'],['Cubicar materiales',cub.bob>0,`${cub.bob} bobina(s) · ${cub.ports} puertos`,'cubic'],['Presupuestar en CLP',bud.L.length>0&&cub.ports>0,bud.L.length?clp(bud.total)+' con IVA':'Precios LK','budget'],['Red inalámbrica',w.aps.length>0&&w.ok&&w.pct>=S.P.coverTarget,w.aps.length?`${w.aps.length} AP · ${w.ok?num(w.pct,0)+'% cobertura':'—'}`:'Ubicar APs','wifi'],['Carta Gantt',S.tasks.length>0,S.tasks.length?S.tasks.length+' tareas':'Generar desde el diseño','gantt'],['Riesgos y seguridad',S.risks.length>0&&SAFETY.some(x=>S.safety[x[0]]),`${S.risks.length} riesgos`,'risks'],['GitHub y Cloudflare',!!(S.meta.repo.trim()&&S.meta.pages.trim()),'README, commits y enlace','delivery']];
+ const ok=steps.filter(s=>s[1]).length,circ=2*Math.PI*52;
+ const reqRow=(n,have,need,col)=>`<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><span class="tag">${n}</span><span class="mono">${have} / ${need||'—'}</span></div><div class="bar ${need&&have>=need?'ok':'warn'}"><i style="width:${need?Math.min(100,have/need*100):0}%"></i></div></div>`;
+ el.innerHTML=hdr(S.meta.name||'Proyecto','01 · PANEL','Resumen vivo del proyecto: cada módulo alimenta al siguiente (plano → enlaces → cubicación → presupuesto → Gantt → riesgos). Lo que cambies en el plano se recalcula solo.',`<button class="btn" data-act="demo">Cargar caso demo</button><button class="btn" data-act="export">Exportar JSON</button>`)+
+ `<div class="grid" style="grid-template-columns:260px 1fr;margin-bottom:14px"><div class="card" style="display:grid;place-items:center;text-align:center"><svg width="150" height="150" viewBox="0 0 120 120" class="ring-svg"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#22e6ff"/><stop offset="1" stop-color="#a45cff"/></linearGradient></defs><circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-rub.pct/100)}"/></svg><div style="margin-top:-100px;margin-bottom:52px"><div class="mono" style="font-size:30px;font-weight:700" data-count="${rub.tot}" data-fmt="n">${rub.tot}</div><div class="tag">de 400 pts</div></div><div class="tag">Nota estimada <b style="color:var(--cyan);font-size:15px">${num(rub.nota,1)}</b> (exigencia 60%)</div></div>
+ <div class="grid g4" style="align-content:start">
+ <div class="card kpi"><div class="l">Enlaces</div><div class="v" data-count="${st.n}" data-fmt="n">${st.n}</div><div class="s">${cub.nS} simples · ${cub.nD} dobles · ${cub.nAP} AP</div></div>
+ <div class="card kpi ${st.cnt.err?'err':st.n?'ok':''}"><div class="l">Enlace más largo</div><div class="v" data-count="${st.max??NaN}" data-fmt="m" data-d="1">${st.max!=null?num(st.max)+' m':'—'}</div><div class="s">${st.cnt.err?st.cnt.err+' sobre '+S.P.maxLink+' m':'límite '+S.P.maxLink+' m (TIA/EIA-568)'}</div></div>
+ <div class="card kpi"><div class="l">Cable con merma</div><div class="v" data-count="${cub.cableM}" data-fmt="m" data-d="0">${num(cub.cableM,0)} m</div><div class="s">${cub.bob} bobina(s) de ${cub.cab.pack} m</div></div>
+ <div class="card kpi"><div class="l">Presupuesto total</div><div class="v" data-count="${bud.total}" data-fmt="clp">${clp(bud.total)}</div><div class="s">IVA incluido · ${clp(bud.perPoint)} por punto</div></div>
+ <div class="card kpi ${w.ok&&w.pct>=S.P.coverTarget?'ok':w.aps.length?'warn':''}"><div class="l">Cobertura WiFi</div><div class="v">${w.ok&&w.aps.length?num(w.pct,0)+'%':'—'}</div><div class="s">meta ${S.P.coverTarget}% · ${w.aps.length} AP</div></div>
+ <div class="card kpi"><div class="l">Duración obra</div><div class="v">${S.tasks.length?sched().len+' d':'—'}</div><div class="s">días hábiles</div></div>
+ <div class="card kpi ${S.risks.some(r=>riskScore(r)>=10)?'warn':'ok'}"><div class="l">Riesgos altos</div><div class="v">${S.risks.filter(r=>riskScore(r)>=10).length}</div><div class="s">de ${S.risks.length} · P × I ≥ 10</div></div>
+ <div class="card kpi"><div class="l">Seguridad</div><div class="v">${Math.round(SAFETY.filter(x=>S.safety[x[0]]).length/SAFETY.length*100)}%</div><div class="s">checklist verificado</div></div></div></div>
+ <div class="grid g2" style="margin-bottom:14px"><div class="card"><h3>Ruta del proyecto <small>${ok} de ${steps.length} listos</small></h3><div class="steps">${steps.map(s=>`<div class="step ${s[1]?'done':''}" data-act="view:${s[3]}"><div class="ck">${s[1]?'✓':'·'}</div><div><b>${s[0]}</b><span>${esc(s[2])}</span></div></div>`).join('')}</div></div>
+ <div class="card"><h3>Requerimientos del cliente <small>colocado / requerido</small></h3>${reqRow('Salidas simples',cub.nS,R.single)}${reqRow('Salidas dobles',cub.nD,R.double)}${reqRow('Access Points',cub.nAP,R.ap)}${(R.single+R.double+R.ap)?'':'<div class="note warn">Define la cantidad requerida en <b>Proyecto</b> para verificar el cumplimiento.</div>'}${R.notes?`<div class="note" style="margin-top:8px">${esc(R.notes)}</div>`:''}
+ <div class="hr"></div><div class="row"><button class="btn" data-act="import">Importar JSON</button><button class="btn" data-act="export">Exportar JSON</button><button class="btn dng" data-act="reset">Reiniciar proyecto</button></div></div></div>
+ <div class="card"><h3>Autoevaluación según la pauta <small>calculada con los datos que ingresaste; sirve para saber qué falta, no reemplaza la evaluación docente</small></h3><div class="tw"><table><thead><tr><th>Punto</th><th>Criterio</th><th>Nivel (1–4)</th><th class="n">Pond.</th><th class="n">Puntaje</th><th></th></tr></thead><tbody>${rub.rows.map(r=>`<tr><td class="mono">${r.k}</td><td>${r.n}</td><td style="width:200px"><div class="bar ${r.p>=3?'ok':r.p===2?'warn':'err'}"><i style="width:${r.p/4*100}%"></i></div></td><td class="n">${r.w}%</td><td class="n"><b>${r.score}</b> / ${r.w*4}</td><td><button class="btn sm" data-act="${r.go}">Ir</button></td></tr>`).join('')}</tbody><tfoot><tr><td></td><td>Total</td><td></td><td class="n">100%</td><td class="n">${rub.tot} / 400</td><td></td></tr></tfoot></table></div></div>`;
+ countUp(el)}};
+/* ---------- PROYECTO ---------- */
+const PARAMS=[['dropOutlet','Bajada vertical en salida','m','Altura entre la bandeja/canaleta de techo y la salida de pared. Se suma a la ruta horizontal porque el cable también recorre ese tramo.'],['dropRack','Bajada vertical en rack','m','Distancia vertical desde el pasillo troncal hasta el patch panel dentro del rack.'],['dropAP','Bajada de AP (cielo)','m','Tramo corto entre la canalización y el AP instalado en cielo o muro alto.'],['slackOutlet','Holgura en salida','m','Cable de reserva para re-terminar la salida si falla el jack.'],['slackRack','Holgura en rack','m','Reserva en el rack para reordenar y re-terminar el patch panel.'],['warnAt','Umbral de alerta','m','Sobre este valor el enlace se marca “al límite” (amarillo).'],['maxLink','Máximo enlace permanente','m','TIA/EIA-568: 90 m de enlace permanente + hasta 10 m de patch cords = 100 m de canal.'],['merma','Merma de cable','%','Cortes, errores y puntas de bobina. Se aplica al total de cable.'],['spareJack','Jacks de repuesto','%','Reserva por terminaciones fallidas.'],['reserva','Reserva de puertos en patch panel','%','Puertos libres para crecimiento futuro.'],['imprev','Imprevistos','%','Se aplica sobre materiales, herramientas y mano de obra.'],['iva','IVA','%','Tasa de IVA en Chile.'],['wifiRadius','Radio de cobertura WiFi','m','Valor referencial en interior; los muros reales lo reducen. Valídalo con medición en sitio.'],['coverTarget','Meta de cobertura','%','Porcentaje del área útil que debe quedar cubierta por al menos un AP.'],['ppd','Productividad de terminación','pts/pers·día','Se usa para estimar la duración de tendido y terminación en el Gantt.'],['canalPpd','Productividad de canalización','m/pers·día','Se usa para estimar la duración de instalación de canalización en el Gantt.']];
+views.project={update(el){
+ el.innerHTML=hdr('Proyecto y parámetros','02 · PROYECTO','Datos del caso, requerimientos del cliente y los supuestos de cálculo. Cada parámetro explica por qué existe: son lo que defenderás en la exposición.')+
+ `<div class="grid g2"><div class="card"><h3>Datos del trabajo</h3>${fld('Nombre del proyecto','meta.name')}${fld('Cliente','meta.client')}${fld('Recinto / caso de estudio','meta.site')}${fld('Asignatura / unidad','meta.course')}${fld('Docente','meta.docente')}<div class="fld"><label class="f">Integrantes (máx. 3)</label>${[0,1,2].map(i=>`<input style="margin-bottom:6px" data-b="meta.members.${i}" data-ty="s" value="${esc(S.meta.members[i]||'')}" placeholder="Integrante ${i+1}">`).join('')}<small>Los nombres se usan como responsables en el Gantt y en la distribución de la exposición.</small></div></div>
+ <div class="card"><h3>Requerimientos del cliente</h3><div class="grid g3">${fld('Salidas simples','req.single',{n:1})}${fld('Salidas dobles','req.double',{n:1})}${fld('Access Points','req.ap',{n:1})}</div>${tarea('Observaciones del cliente','req.notes','Cobertura inalámbrica, zonas críticas, restricciones…')}${tarea('Justificación de ubicación del rack','P.rackJust','¿Por qué ahí? Cercanía eléctrica, acceso, seguridad, centralidad respecto de las salidas…','La pauta pide ubicación justificada del rack y las salidas (punto 2.1).')}${tarea('Justificación de holgura y merma','P.holguraJust','¿Cómo definiste las holguras y por qué?','Punto 2.3: holguras justificadas.')}${tarea('Justificación de cobertura WiFi','P.wifiJust','Dónde van los AP y por qué','Punto 2.5.')}</div></div>
+ <div class="card" style="margin-top:14px"><h3>Parámetros de cálculo</h3><div class="tw"><table><thead><tr><th>Parámetro</th><th style="width:130px">Valor</th><th>Unidad</th><th>Por qué existe</th></tr></thead><tbody>${PARAMS.map(([k,n,u,h])=>`<tr><td>${n}</td><td><input type="number" step="any" data-b="P.${k}" data-ty="n" value="${S.P[k]}"></td><td class="tag">${u}</td><td style="color:var(--muted);font-size:12px">${h}</td></tr>`).join('')}</tbody></table></div></div>`}};
+/* ---------- ENLACES ---------- */
+views.links={update(el){
+ const c=C(),st=linkStats(c.links),L=c.links,s2=sugg2(L);PV.sug=s2;
+ const mx=Math.max(S.P.maxLink*1.15,(st.max||0)*1.08),W=Math.max(520,L.length*18),H=170,bw=Math.max(5,Math.min(26,(W-40)/Math.max(1,L.length)-3));
+ const bars=L.map((l,i)=>{const hh=l.tot!=null?l.tot/mx*(H-34):0,x=36+i*((W-40)/Math.max(1,L.length));return`<g><rect x="${x}" y="${H-20-hh}" width="${bw}" height="${hh}" rx="3" fill="${ST_COL[l.status]}" opacity=".85"><title>${esc(l.id)}: ${num(l.tot)} m</title></rect></g>`}).join('');
+ const yl=v=>H-20-v/mx*(H-34);
+ el.innerHTML=hdr('Registro de enlaces','04 · ENLACES','Cada cable se mide sobre la ruta trazada (con la escala calibrada) y se le suman las bajadas y la holgura. La norma exige que ningún enlace permanente supere 90 m.',`<button class="btn" data-act="csv-links">Exportar CSV</button>`)+
+ `<div class="grid g4" style="margin-bottom:14px"><div class="card kpi ${st.cnt.err?'err':st.n&&!st.cnt.pend?'ok':'warn'}"><div class="l">Estado normativo</div><div class="v" style="font-size:20px">${!st.n?'SIN DATOS':st.cnt.err?'NO CUMPLE':st.cnt.pend?'PENDIENTE':'CUMPLE'}</div><div class="s">TIA/EIA-568 · ≤ ${S.P.maxLink} m</div></div><div class="card kpi"><div class="l">Enlaces / cables</div><div class="v">${st.n}</div><div class="s">${st.cnt.ok} ok · ${st.cnt.warn} al límite · ${st.cnt.err} exceden</div></div><div class="card kpi"><div class="l">Más largo</div><div class="v">${st.max!=null?num(st.max)+' m':'—'}</div><div class="s">${st.maxLink?esc(st.maxLink.id):''}</div></div><div class="card kpi"><div class="l">Promedio</div><div class="v">${st.avg!=null?num(st.avg)+' m':'—'}</div><div class="s">mín ${st.min!=null?num(st.min)+' m':'—'}</div></div></div>`+
+ (s2?`<div class="note err" style="margin-bottom:14px"><b>${s2.n} salida(s) superan ${S.P.maxLink} m.</b> Soluciones válidas según la pauta: (1) <b>segundo rack/IDF</b> cerca de ese grupo, unido al principal por un enlace troncal (fibra o UTP ≤ 90 m), o (2) <b>reubicar el rack</b> hacia el centro de carga. Se marcó el punto sugerido en el plano.<div class="row" style="margin-top:10px"><button class="btn pri" data-act="rack2">Agregar 2º rack en el punto sugerido</button><button class="btn" data-act="view:plan">Ver en el plano</button></div></div>`:'')+
+ (!ppm()?'<div class="note warn" style="margin-bottom:14px">Sin escala calibrada no se pueden calcular metros. Calibra en <b>Plano</b>.</div>':'')+
+ `<div class="card" style="margin-bottom:14px"><h3>Perfil de longitudes <small>cada barra es un cable; líneas: ${S.P.warnAt} m y ${S.P.maxLink} m</small></h3><div style="overflow-x:auto"><svg width="${W}" height="${H}" style="display:block"><line x1="30" x2="${W}" y1="${yl(S.P.maxLink)}" y2="${yl(S.P.maxLink)}" stroke="#ff4d6d" stroke-dasharray="5 4"/><text x="32" y="${yl(S.P.maxLink)-4}" fill="#ff4d6d" font-size="10" font-family="monospace">${S.P.maxLink} m</text><line x1="30" x2="${W}" y1="${yl(S.P.warnAt)}" y2="${yl(S.P.warnAt)}" stroke="#ffc23d" stroke-dasharray="3 5"/><text x="32" y="${yl(S.P.warnAt)+11}" fill="#ffc23d" font-size="10" font-family="monospace">${S.P.warnAt} m</text>${bars}</svg></div></div>
+ <div class="card"><h3>Tabla de enlaces <small>ID de salida · destino · longitud</small></h3><div class="tw"><table><thead><tr><th>ID</th><th>Tipo</th><th>Destino (recinto)</th><th>Rack · puerto</th><th class="n">Horiz.</th><th class="n">Bajadas</th><th class="n">Holgura</th><th class="n">Total</th><th class="n">Margen</th><th>Estado</th></tr></thead><tbody>${L.map(l=>`<tr style="cursor:pointer" data-act="goto:${l.node.id}"><td class="mono"><b>${esc(l.id)}</b></td><td>${{S:'Simple',D:'Doble',AP:'AP'}[l.type]}</td><td>${esc(l.room||'—')}</td><td class="mono" style="font-size:11.5px">${esc(l.port)}</td><td class="n">${num(l.h)}</td><td class="n">${num(l.v)}</td><td class="n">${num(l.sl)}</td><td class="n"><b style="color:${ST_COL[l.status]}">${num(l.tot)}</b>${l.est?'*':''}</td><td class="n">${l.tot!=null?num(S.P.maxLink-l.tot):'—'}</td><td>${stBadge(l.status)}</td></tr>`).join('')||'<tr><td colspan="10" style="color:var(--muted);padding:20px">Aún no hay salidas. Ubícalas en el módulo Plano.</td></tr>'}</tbody></table></div><div class="tag" style="margin-top:8px">* longitud estimada con auto-ruta porque la salida no se ha trazado. Longitud total = horizontal sobre el plano + bajadas + holgura de servicio.</div></div>`}};
+/* ---------- CUBICACIÓN ---------- */
+views.cubic={update(el){
+ const c=C(),cub=c.cub,P=S.P,bud=c.bud;
+ const f=(a)=>`<div class="formula">${a}</div>`;
+ el.innerHTML=hdr('Cubicación de materiales','05 · CUBICACIÓN','Se calcula sola desde el plano trazado. Cada bloque muestra la memoria de cálculo para que puedas explicar de dónde sale cada cantidad.',`<button class="btn" data-act="csv-bom">Exportar CSV</button>`)+
+ (!cub.hasScale?'<div class="note warn" style="margin-bottom:14px">Calibra la escala del plano para obtener metros reales.</div>':'')+
+ `<div class="grid g2"><div class="card"><h3>1 · Cable UTP Cat6</h3>${f(`Σ enlaces (horiz. + bajadas + holgura) = <b>${num(cub.netM)} m</b> en <b>${cub.ports}</b> cables<br>+ merma ${P.merma}% = <b>${num(cub.cableM)} m</b><br>÷ ${cub.cab.pack} m por bobina = ${num(cub.cableM/cub.cab.pack,2)} → <b>${cub.bob} bobina(s)</b><br>Sobrante: ${num(cub.leftover,0)} m`)}<div class="tag">Producto: ${esc(cub.cab.name)} <a href="${cub.cab.url}" target="_blank" rel="noopener">ver en LK</a></div></div>
+ <div class="card"><h3>2 · Conectividad en salidas</h3>${f(`Puertos = ${cub.nS} simples + 2×${cub.nD} dobles + ${cub.nAP} AP = <b>${cub.ports}</b><br>Jacks RJ45 = ${cub.ports} × (1 + ${P.spareJack}% repuesto) = <b>${cub.jacks}</b><br>Faceplates: <b>${cub.face1}</b> de 1 puerto (simples + AP) y <b>${cub.face2}</b> de 2 puertos<br>Patch cords: <b>${cub.patchC}</b> lado usuario + <b>${cub.patchR}</b> lado rack`)}<div class="tag">Conectores RJ45 macho: no se compran sueltos; los patch cords vienen armados y probados de fábrica. La crimpadora es opcional (Presupuesto → Herramientas).</div></div>
+ <div class="card"><h3>3 · Rack y patch panel</h3>${cub.perRack.length?`<div class="tw"><table><thead><tr><th>Rack</th><th class="n">Puertos</th><th class="n">Con reserva</th><th class="n">Paneles</th><th class="n">U req.</th><th>Gabinete</th></tr></thead><tbody>${cub.perRack.map(x=>`<tr><td class="mono">${esc(x.r.label)}</td><td class="n">${x.cnt}</td><td class="n">${x.need}</td><td class="n">${x.panels}</td><td class="n">${x.uNeed}</td><td>${x.rk?esc(x.rk.u+'U · '+x.rk.code):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="note warn">Coloca un rack en el plano.</div>'}${f(`Panel: ${esc(cub.panel.name)}<br>Paneles = ⌈ puertos × (1 + ${P.reserva}%) ÷ ${cub.panel.ports} ⌉ por rack = <b>${cub.panels}</b><br>U requeridas = (paneles + organizadores + switch + PDU) × 1,2 de holgura de crecimiento<br>Organizadores horizontales: <b>${cub.orgs}</b>`)}${cub.perRack.length>1?`<div class="note">Con ${cub.perRack.length} racks se necesita un <b>enlace troncal</b> de ~${num(cub.back)} m entre ellos (incluido como ítem estimado).</div>`:''}</div>
+ <div class="card"><h3>4 · Canalización</h3>${f(`Se dimensiona por ocupación (≤ 40% de la sección): 40×16 mm admite ~${CAP40} cables Cat6 y 60×40 mm ~${CAP60}.<br>Troncal con más de ${CAP40} cables = <b>${num(cub.trunk60)} m</b> en 60×40 → ⌈${num(cub.trunk60)} × ${1+P.merma/100} ÷ 2⌉ = <b>${cub.c64}</b> tiras<br>Ramales (≤ ${CAP40} cables) ${num(cub.trunk40)} m + bajadas ${num(cub.drops)} m en 40×16 → <b>${cub.c40}</b> tiras<br>Accesorios 60×40: ${cub.acc.ang6} ángulos, ${cub.acc.uni6} uniones, ${cub.acc.tap6} tapas · 40×16: ${cub.acc.ang4} ángulos`)}${cub.maxCnt>CAP60?`<div class="note err">En el punto más cargado pasan ${cub.maxCnt} cables: excede la canaleta 60×40; usa bandeja o canaleta doble.</div>`:`<div class="tag">Máximo de ${cub.maxCnt} cables en un mismo tramo. La longitud troncal une las rutas superpuestas (tramos compartidos se cuentan una vez).</div>`}</div>
+ <div class="card"><h3>5 · Orden, marcación y ferretería</h3>${f(`Velcro: <b>${cub.velcro}</b> rollo(s) de 25 m (≈ 1 por cada 50 m de troncal)<br>Marcadores: <b>${cub.markers}</b> pack(s) de 100 (cada cable se rotula en ambos extremos)<br>Kit ferretería: 1 global (estimado)`)}</div>
+ <div class="card"><h3>6 · Red inalámbrica</h3>${f(`APs: <b>${cub.nAP}</b> × modelo ${esc(S.sel.ap)}<br>Soportes: ${cub.nAP}${catOf(S.sel.ap)&&catOf(S.sel.ap).poe==='iny'?`<br>Inyectores PoE: ${cub.nAP} (el modelo no los incluye)`:'<br>PoE: inyector incluido en el modelo'}`)}</div></div>
+ <div class="card" style="margin-top:14px"><h3>Lista de materiales consolidada</h3><div class="tw"><table><thead><tr><th>Grupo</th><th>Código</th><th>Descripción</th><th class="n">Cantidad</th><th>Unidad</th></tr></thead><tbody>${[...bud.L,...bud.T].map(l=>`<tr><td class="tag">${l.grp}</td><td class="mono">${esc(l.code)}</td><td>${esc(l.name)}</td><td class="n"><b>${l.qty}</b></td><td>${esc(l.unit)}</td></tr>`).join('')}</tbody></table></div></div>`}};
+/* ---------- PRESUPUESTO ---------- */
+views.budget={update(el){
+ const c=C(),bud=c.bud,mx=Math.max(1,...Object.values(bud.byGrp));const O=cat=>CATALOG.filter(x=>x.cat===cat).map(x=>[x.code,`${x.code}${catOf(x.code).price>0?' · '+clp(catOf(x.code).price):''}`]);
+ const row=l=>`<tr><td class="mono" style="font-size:11.5px">${esc(l.code)}</td><td>${esc(l.name)}${l.note?`<div class="tag" style="color:var(--amber)">${esc(l.note)}</div>`:''}</td><td class="n">${l.qty}</td><td>${esc(l.unit)}</td><td class="n">${priceIn(l.code)}</td><td class="n"><b>${clp(l.total)}</b></td><td>${srcCell(l.code)}</td></tr>`;
+ const grp=[...new Set(bud.L.map(l=>l.grp))];
+ el.innerHTML=hdr('Presupuesto en CLP','06 · PRESUPUESTO','Los productos vienen de LK, pero los precios los ingresas tú a mano (neto, sin IVA) en cada fila. Indica la fuente de cada uno: LK, tienda externa o cotización.',`<button class="btn" data-act="csv-bud">Exportar CSV</button>`)+
+ `<div class="note ${bud.falta?'err':'warn'}" style="margin-bottom:14px">${bud.falta?`<b>Faltan ${bud.falta} precio(s) por ingresar</b> (casillas rojas y mano de obra en 0); el total no es válido hasta completarlos. `:''}Escribe el precio neto en la columna “P. unit.”. Abre “✎ precio / fuente” para indicar si viene de LK, de otra tienda (con enlace) o de una cotización, y si está agotado en LK. Revisa el stock en la ficha de cada producto.</div>
+ <div class="grid g3" style="margin-bottom:14px"><div class="card"><h3>Selección de productos</h3>${[['cable','Cable UTP',O('cable')],['jack','Jack RJ45',O('jack')],['panel','Patch panel',O('panel')],['ap','Access Point',O('ap')],['rack','Rack',[['auto','Automático (según U)'],...O('rack')]],['face1','Faceplate simple',O('face1')],['face2','Faceplate doble',O('face2')]].map(([k,n,o])=>`<div class="fld"><label class="f">${n}</label><select data-b="sel.${k}" data-ty="s" ${k==='ap'?'data-after="ap"':''}>${o.map(([v,l])=>`<option value="${v}" ${S.sel[k]===v?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`).join('')}<div class="fld"><label class="f">Patch cord usuario</label>${sel('P.patchClient',O('patch'),S.P.patchClient)}</div><div class="fld"><label class="f">Patch cord rack</label>${sel('P.patchRack',O('patch'),S.P.patchRack)}</div></div>
+ <div class="card" style="grid-column:span 2"><h3>Resumen</h3><div class="grid g2"><div><table><tbody><tr><td>Materiales</td><td class="n">${clp(bud.mat)}</td></tr><tr><td>Herramientas</td><td class="n">${clp(bud.tool)}</td></tr><tr><td>Mano de obra</td><td class="n">${clp(bud.lab)}</td></tr><tr><td><b>Subtotal</b></td><td class="n"><b>${clp(bud.sub)}</b></td></tr><tr><td>Imprevistos ${S.P.imprev}%</td><td class="n">${clp(bud.imp)}</td></tr><tr><td><b>Total neto</b></td><td class="n"><b>${clp(bud.neto)}</b></td></tr><tr><td>IVA ${S.P.iva}%</td><td class="n">${clp(bud.iva)}</td></tr></tbody><tfoot><tr><td style="font-size:15px">TOTAL</td><td class="n" style="font-size:18px;color:var(--cyan)">${clp(bud.total)}</td></tr></tfoot></table></div>
+ <div>${Object.entries(bud.byGrp).filter(([,v])=>v>0).map(([k,v])=>`<div style="margin-bottom:9px"><div class="row" style="justify-content:space-between"><span class="tag">${k}</span><span class="mono" style="font-size:11.5px">${clp(v)}</span></div><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}</div></div></div></div>
+ <div class="card" style="margin-bottom:14px"><h3>Materiales <small>precios netos (sin IVA)</small></h3><div class="tw"><table><thead><tr><th>Código</th><th>Descripción</th><th class="n">Cant.</th><th>Unid.</th><th class="n">P. unit.</th><th class="n">Total</th><th>Fuente</th></tr></thead><tbody>${grp.map(g=>`<tr><td colspan="7" style="background:rgba(34,230,255,.06);font:600 10.5px var(--mono);letter-spacing:.14em;color:var(--cyan);text-transform:uppercase">${g}</td></tr>`+bud.L.filter(l=>l.grp===g).map(row).join('')).join('')}</tbody><tfoot><tr><td colspan="5">Subtotal materiales</td><td class="n">${clp(bud.mat)}</td><td></td></tr></tfoot></table></div></div>
+ <div class="grid g2" style="margin-bottom:14px"><div class="card"><h3>Herramientas <small>marca las que se compran</small></h3><table><tbody>${CATALOG.filter(x=>x.cat==='tool').map(t=>`<tr><td style="width:30px"><input type="checkbox" data-tool="${t.code}" ${S.tools[t.code]?'checked':''}></td><td>${esc(t.name)}${t.note?`<div class="tag">${esc(t.note)}</div>`:''}</td><td class="n">${priceIn(t.code)}</td><td>${srcCell(t.code)}</td></tr>`).join('')}</tbody></table><div class="note" style="margin-top:10px">El tester TL-101 verifica continuidad y mapa de cableado; <b>no certifica</b> el enlace. Para certificar formalmente se requiere un certificador (LK tiene la categoría “Certificador Analizador”).</div></div>
+ <div class="card"><h3>Mano de obra <small>editable · referencia, no precio de LK</small></h3><table><thead><tr><th>Concepto</th><th class="n">Cant.</th><th class="n">P. unit.</th><th class="n">Total</th></tr></thead><tbody>${S.labor.map((l,i)=>{const q={points:C().cub.ports,racks:C().cub.perRack.length,aps:C().cub.nAP}[l.basis]||0;return`<tr><td><input data-b="labor.${i}.name" data-ty="s" value="${esc(l.name)}"></td><td class="n">${q} <span class="tag">${l.unit}</span></td><td style="width:110px"><input type="number" data-b="labor.${i}.price" data-ty="n" value="${l.price}"></td><td class="n">${clp(q*l.price)}</td></tr>`}).join('')}</tbody></table><div class="tag" style="margin-top:8px">${srcBadge('EST')} Cotiza mano de obra real (instalador o contratista) para justificar estos valores.</div></div></div>
+ <details class="card"><summary style="cursor:pointer;font:600 12px var(--mono);letter-spacing:.14em;color:var(--cyan)">CATÁLOGO COMPLETO LK · EDITAR PRECIOS (${S.catalog.length} ítems)</summary><div class="tw" style="margin-top:12px"><table><thead><tr><th>Código</th><th>Categoría</th><th>Descripción</th><th style="width:120px" class="n">Precio neto</th><th>Fuente</th></tr></thead><tbody>${S.catalog.map(x=>`<tr><td class="mono" style="font-size:11.5px">${x.url?`<a href="${x.url}" target="_blank" rel="noopener">${esc(x.code)}</a>`:esc(x.code)}</td><td class="tag">${CAT_LABEL[x.cat]||x.cat}</td><td>${esc(x.name)}</td><td><input type="number" data-cat="${x.code}" value="${x.price}"></td><td>${srcBadge(x.src)}</td></tr>`).join('')}</tbody></table></div></details>`}};
+
+/* ============ VISTAS (2/2) ============ */
+/* ---------- WIFI ---------- */
+views.wifi={update(el){
+ const c=C(),w=c.wifi,cub=c.cub,ap=catOf(S.sel.ap),aps=CATALOG.filter(x=>x.cat==='ap').map(x=>catOf(x.code)),L=c.links.filter(l=>l.type==='AP');
+ const ok=w.ok&&w.pct>=S.P.coverTarget;
+ el.innerHTML=hdr('Red inalámbrica','07 · WIFI','Los Access Points se ubican en el plano (herramienta A). La cobertura se estima con el radio de cada AP sobre el área útil; recuerda que los muros reales la reducen, por eso debe validarse con una medición en sitio.')+
+ `<div class="grid" style="grid-template-columns:1.5fr 1fr;margin-bottom:14px"><div class="card"><h3>Mapa de cobertura <small>${w.custom?'área útil personalizada':'se usa todo el plano; define el área útil con la herramienta W'}</small></h3>${S.plan.src?planSVG({cov:true}):'<div class="note warn">Carga un plano para ver la cobertura.</div>'}</div>
+ <div class="grid" style="align-content:start"><div class="card kpi ${ok?'ok':w.aps.length?'warn':'err'}"><div class="l">Cobertura estimada</div><div class="v">${w.ok&&w.aps.length?num(w.pct,0)+'%':'—'}</div><div class="s">meta ${S.P.coverTarget}% · radio ${S.P.wifiRadius} m · ${w.aps.length} AP</div></div>
+ <div class="card"><h3>Dimensionamiento</h3><div class="formula">Área útil ≈ <b>${w.ok?num(w.areaM2,0):'—'} m²</b><br>AP mínimos teóricos = área ÷ (π·r²·0,75) = <b>${w.ok?w.need:'—'}</b><br>AP colocados = <b>${w.aps.length}</b></div>${fld('Radio de cobertura (m)','P.wifiRadius',{n:1})}${fld('Meta de cobertura (%)','P.coverTarget',{n:1})}<small class="tag">El factor 0,75 deja traslape entre celdas para evitar huecos.</small></div></div></div>
+ <div class="grid g2"><div class="card"><h3>Modelo de Access Point <small>precios LK</small></h3><div class="tw"><table><thead><tr><th></th><th>Modelo</th><th>PoE</th><th class="n">Radio ref.</th><th class="n">Precio</th></tr></thead><tbody>${aps.map(a=>`<tr style="cursor:pointer" data-act="selap:${a.code}"><td><input type="radio" ${S.sel.ap===a.code?'checked':''} style="accent-color:var(--cyan)"></td><td>${esc(a.name)}${a.note?`<div class="tag" style="color:var(--amber)">${esc(a.note)}</div>`:''}</td><td>${a.poe==='incl'?'inyector incluido':'requiere inyector/switch PoE'}</td><td class="n">${a.radius} m</td><td class="n">${clp(a.price)}</td></tr>`).join('')}</tbody></table></div><div class="note" style="margin-top:10px">Al elegir un modelo, el radio de cobertura se ajusta a su valor referencial. Son estimaciones de interior, no datos de fabricante.</div></div>
+ <div class="card"><h3>Ferretería e instalación <small>interna y/o externa</small></h3><table><tbody>${c.bud.L.filter(l=>l.grp==='Red inalámbrica').map(l=>`<tr><td>${esc(l.name)}</td><td class="n">${l.qty} ${esc(l.unit)}</td><td class="n">${clp(l.total)}</td><td>${srcBadge(l.src)}</td></tr>`).join('')||'<tr><td style="color:var(--muted)">Coloca APs para generar la lista.</td></tr>'}<tr><td>Cableado: cable UTP Cat6 de cada AP (ya incluido en cubicación)</td><td class="n">${L.length} cable(s)</td><td></td><td></td></tr></tbody></table><div class="hr"></div>${tarea('Justificación de ubicación y cobertura','P.wifiJust','Por qué estas posiciones, qué zonas cubren y qué pasa con muros/zonas críticas…')}<div class="tag">Para instalación externa se requiere equipo con protección IP y cable exterior con protección UV (LK tiene categoría “Exterior UTP”); este caso considera solo interior.</div></div></div>`}};
+/* ---------- GANTT ---------- */
+const CW=30;
+views.gantt={update(el){
+ const sc=sched(),m=S.meta.members,end=sc.rows.length?addWorkdays(sc.start,sc.len-1):null;
+ const rowsL=sc.rows.map(r=>`<div class="grow"><b class="mono" style="width:34px;font-size:11px;color:var(--cyan)">${r.t.id}</b><input style="width:210px" data-tk="${r.t.id}|name" value="${esc(r.t.name)}"><select style="width:118px" data-tk="${r.t.id}|resp">${m.map((x,i)=>`<option value="${i}" ${r.t.resp===i?'selected':''}>${esc(x||'Int. '+(i+1))}</option>`).join('')}</select><input type="number" min="1" style="width:46px" data-tk="${r.t.id}|dur" value="${r.t.dur}"><input style="width:70px" data-tk="${r.t.id}|deps" value="${esc(r.t.deps.join(','))}" placeholder="T1,T2"><input type="number" min="0" max="100" style="width:50px" data-tk="${r.t.id}|prog" value="${r.t.prog}"><button class="btn sm dng" data-act="deltask:${r.t.id}" style="padding:2px 7px">×</button></div>`).join('');
+ const cols=Array.from({length:sc.len+3},(_,i)=>{const d=addWorkdays(sc.start,i),wk=d.getDay()===1||i===0;return`<div class="gcol ${wk?'wk':''}" style="left:${i*CW}px;width:${CW}px"></div><div class="gday" style="left:${i*CW}px;width:${CW}px">${d.getDate()}</div>${wk?`<div class="gwk" style="left:${i*CW+4}px">Sem ${pad(d.getDate())}/${pad(d.getMonth()+1)}</div>`:''}`}).join('');
+ const bars=sc.rows.map((r,i)=>`<div class="gbar ${r.crit?'crit':''}" style="left:${r.s*CW+2}px;top:${i*38+8}px;width:${r.d*CW-4}px" title="${esc(r.t.name)} · ${dateStr(r.date0)} → ${dateStr(r.date1)}"><i style="width:${r.t.prog}%"></i><span>${r.d} d</span></div>`).join('');
+ const idx=Object.fromEntries(sc.rows.map((r,i)=>[r.t.id,i])),by=Object.fromEntries(sc.rows.map(r=>[r.t.id,r]));
+ const arrows=sc.rows.flatMap(r=>r.t.deps.map(d=>{const p=by[d];if(!p)return'';const x1=(p.s+p.d)*CW-2,y1=idx[d]*38+19,x2=r.s*CW+2,y2=idx[r.t.id]*38+19;return`<path d="M${x1} ${y1} H${x1+8} V${y2} H${x2}" fill="none" stroke="rgba(164,92,255,.7)" stroke-width="1.3" marker-end="url(#ah)"/>`})).join('');
+ const tw=(sc.len+3)*CW;
+ el.innerHTML=hdr('Carta Gantt','08 · GANTT','Cada tarea empieza cuando terminan sus predecesoras (días hábiles). La ruta crítica (en magenta) es la secuencia sin holgura: si una de esas tareas se atrasa, se atrasa toda la obra.',`<button class="btn pri" data-act="gen-gantt">Generar desde el diseño</button><button class="btn" data-act="add-task">+ Tarea</button><button class="btn" data-act="csv-gantt">CSV</button>`)+
+ `<div class="grid g4" style="margin-bottom:14px"><div class="card kpi"><div class="l">Duración</div><div class="v">${sc.len} d</div><div class="s">días hábiles</div></div><div class="card kpi"><div class="l">Inicio</div><div class="v" style="font-size:19px">${dateStr(sc.start)}</div><div class="s"><input type="date" data-b="projStart" data-ty="s" value="${esc(S.projStart)}" style="margin-top:6px"></div></div><div class="card kpi"><div class="l">Término</div><div class="v" style="font-size:19px">${end?dateStr(end):'—'}</div><div class="s">${S.tasks.length} tareas</div></div><div class="card kpi"><div class="l">Ruta crítica</div><div class="v" style="font-size:17px">${sc.rows.filter(r=>r.crit).map(r=>r.t.id).join('→')||'—'}</div><div class="s">sin holgura</div></div></div>`+
+ (S.tasks.length?`<div class="gantt"><div class="gl"><div class="gh" style="display:flex;align-items:flex-end;gap:6px;padding:0 6px 6px;font:500 10px var(--mono);color:var(--muted)"><span style="width:34px">ID</span><span style="width:210px">TAREA</span><span style="width:118px">RESPONSABLE</span><span style="width:46px">DÍAS</span><span style="width:70px">PRED.</span><span style="width:50px">AVANCE%</span></div>${rowsL}</div><div class="gr"><div style="width:${tw}px;position:relative;height:${56+sc.rows.length*38}px"><div class="gh">${cols}</div><div style="position:absolute;left:0;right:0;top:56px;bottom:0">${sc.rows.map((_,i)=>`<div style="position:absolute;left:0;right:0;top:${i*38}px;height:38px;border-bottom:1px solid rgba(70,190,255,.07)"></div>`).join('')}${bars}<svg style="position:absolute;inset:0;pointer-events:none" width="${tw}" height="${sc.rows.length*38}"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#a45cff"/></marker></defs>${arrows}</svg></div></div></div></div>`:'<div class="note warn">No hay tareas. Pulsa <b>Generar desde el diseño</b>: las duraciones se calculan con tus cantidades y la productividad definida en Proyecto.</div>')+
+ `<div class="card" style="margin-top:14px"><h3>Metodología de trabajo</h3>${tarea('Metodología y justificación de la secuencia','method','Ej.: cascada con ruta crítica porque el cableado depende de la canalización; tareas paralelas donde no hay dependencia…','Punto 2.6: metodología utilizada y justificación de la secuencia.')}<div class="note">Sugerencia: si la secuencia es lineal por dependencias físicas (canalizar → tender → terminar → certificar), <b>cascada con método de ruta crítica (CPM)</b> es la justificación natural. Planner/MS Project o este Gantt cumplen “software de planificación”: puedes exportar el CSV y abrirlo en Excel.</div></div>`}};
+/* ---------- RIESGOS ---------- */
+views.risks={update(el){
+ const R=S.risks,m=S.meta.members,cells={};R.forEach(r=>{(cells[r.P+','+r.I]=cells[r.P+','+r.I]||[]).push(r)});
+ let mat='';for(let p=5;p>=1;p--){mat+=`<div class="rax">P=${p}</div>`;for(let i=1;i<=5;i++)mat+=`<div class="rc" style="background:${riskColor(p*i)}">${(cells[p+','+i]||[]).map(r=>`<b title="${esc(r.desc)}">${r.id}</b>`).join('')}</div>`}
+ mat+='<div></div>'+[1,2,3,4,5].map(i=>`<div class="rax">I=${i}</div>`).join('');
+ const sf=SAFETY.filter(x=>S.safety[x[0]]).length,ordered=R.map((r,i)=>({r,i})).sort((a,b)=>riskScore(b.r)-riskScore(a.r));
+ el.innerHTML=hdr('Riesgos y seguridad','09 · RIESGOS','Cada riesgo se evalúa como Probabilidad × Impacto (1 a 5). Los de nivel alto necesitan una mitigación concreta y un responsable.',`<button class="btn" data-act="add-risk">+ Riesgo</button><button class="btn" data-act="csv-risks">CSV</button>`)+
+ `<div class="grid" style="grid-template-columns:560px 1fr;margin-bottom:14px"><div class="card"><h3>Matriz probabilidad × impacto</h3><div class="rmat">${mat}</div></div><div class="card"><h3>Escalas</h3><table><tbody><tr><td class="mono">P</td><td>1 muy improbable · 2 improbable · 3 posible · 4 probable · 5 casi seguro</td></tr><tr><td class="mono">I</td><td>1 mínimo · 2 menor · 3 moderado · 4 grave · 5 crítico (detiene o invalida la obra, o lesiona personas)</td></tr><tr><td class="mono">P×I</td><td><span class="badge b-ok">1–4 bajo</span> <span class="badge b-warn">5–9 moderado</span> <span class="badge b-err">10–16 alto</span> <span class="badge b-err">17–25 crítico</span></td></tr></tbody></table><div class="hr"></div><div class="row"><div class="kpi" style="padding:0"><div class="l">Riesgos altos/críticos</div><div class="v">${R.filter(r=>riskScore(r)>=10).length}</div></div><div class="kpi" style="padding:0 0 0 24px"><div class="l">Seguridad verificada</div><div class="v">${Math.round(sf/SAFETY.length*100)}%</div></div></div></div></div>
+ <div class="card" style="margin-bottom:14px"><h3>Registro de riesgos <small>ordenado por severidad</small></h3><div class="tw"><table><thead><tr><th>ID</th><th>Riesgo</th><th>Tipo</th><th>P</th><th>I</th><th class="n">P×I</th><th>Nivel</th><th>Mitigación</th><th>Responsable</th><th></th></tr></thead><tbody>${ordered.map(({r,i})=>{const s=riskScore(r),lv=riskLevel(s);return`<tr><td class="mono"><b>${esc(r.id)}</b></td><td style="min-width:240px"><input data-b="risks.${i}.desc" data-ty="s" value="${esc(r.desc)}"></td><td>${sel(`risks.${i}.type`,[['Técnico','Técnico'],['Plazo','Plazo'],['Costo','Costo']],r.type)}</td><td style="width:78px">${sel(`risks.${i}.P`,[1,2,3,4,5].map(x=>[x,x]),r.P)}</td><td style="width:78px">${sel(`risks.${i}.I`,[1,2,3,4,5].map(x=>[x,x]),r.I)}</td><td class="n"><b>${s}</b></td><td><span class="badge b-${lv[1]}">${lv[0].toUpperCase()}</span></td><td style="min-width:260px"><input data-b="risks.${i}.mit" data-ty="s" value="${esc(r.mit)}"></td><td>${sel(`risks.${i}.resp`,m.map((x,k)=>[k,x||'Int. '+(k+1)]),r.resp)}</td><td><button class="btn sm dng" data-act="delrisk:${i}">×</button></td></tr>`}).join('')}</tbody></table></div></div>
+ <div class="card"><h3>Medidas de seguridad para la instalación <small>${sf} de ${SAFETY.length} verificadas</small></h3><div class="bar ${sf/SAFETY.length>=.8?'ok':'warn'}" style="margin-bottom:12px"><i style="width:${sf/SAFETY.length*100}%"></i></div><div class="grid g2">${SAFETY.map(([k,t])=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:12.5px;line-height:1.45"><input type="checkbox" data-safe="${k}" ${S.safety[k]?'checked':''} style="margin-top:3px">${esc(t)}</label>`).join('')}</div></div>`}};
+/* ---------- INFORME ---------- */
+views.report={update(el){
+ const c=C(),st=linkStats(c.links),cub=c.cub,bud=c.bud,sc=S.tasks.length?sched():null,rub=c.rub;
+ el.innerHTML=hdr('Informe del proyecto','10 · INFORME','Documento consolidado para imprimir o guardar como PDF (botón Imprimir → “Guardar como PDF”). Sirve de apoyo visual en la exposición.',`<button class="btn pri noprint" data-act="print">Imprimir / PDF</button>`)+
+ `<div class="card"><h3>Portada</h3><div style="font:700 22px var(--sans)">${esc(S.meta.name)}</div><p style="color:var(--muted);margin:6px 0">${esc(S.meta.course)}${S.meta.client?' · Cliente: '+esc(S.meta.client):''}${S.meta.site?' · '+esc(S.meta.site):''}</p><p>Integrantes: ${S.meta.members.filter(x=>x.trim()).map(esc).join(', ')||'—'}${S.meta.docente?' · Docente: '+esc(S.meta.docente):''}</p></div>
+ <div class="card" style="margin-top:12px"><h3>1 · Plano trazado</h3>${S.plan.src?planSVG({print:true}):'<div class="note">Sin plano.</div>'}<p class="tag" style="margin-top:8px">${ppm()?`Escala 1 m = ${num(ppm(),2)} px.`:'Sin escala calibrada.'} Racks: ${racks().map(r=>esc(r.label)).join(', ')||'—'}. ${esc(S.P.rackJust||'')}</p></div>
+ <div class="card" style="margin-top:12px"><h3>2 · Enlaces y cumplimiento (≤ ${S.P.maxLink} m)</h3><p style="margin-bottom:8px">${st.n} cables; más largo ${st.max!=null?num(st.max)+' m ('+esc(st.maxLink.id)+')':'—'}; ${st.cnt.err?`<b>${st.cnt.err} exceden el límite</b>`:'todos cumplen el límite'}.</p><table><thead><tr><th>ID</th><th>Destino</th><th>Rack · puerto</th><th class="n">Longitud (m)</th><th>Estado</th></tr></thead><tbody>${c.links.map(l=>`<tr><td>${esc(l.id)}</td><td>${esc(l.room)}</td><td>${esc(l.port)}</td><td class="n">${num(l.tot)}</td><td>${stBadge(l.status)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card" style="margin-top:12px"><h3>3 · Cubicación</h3><table><thead><tr><th>Ítem</th><th class="n">Cantidad</th><th>Unidad</th></tr></thead><tbody>${[...bud.L,...bud.T].map(l=>`<tr><td>${esc(l.name)}</td><td class="n">${l.qty}</td><td>${esc(l.unit)}</td></tr>`).join('')}</tbody></table><p class="tag" style="margin-top:8px">Cable: ${num(cub.netM)} m netos + ${S.P.merma}% de merma = ${num(cub.cableM)} m (${cub.bob} bobina(s)). ${esc(S.P.holguraJust||'')}</p></div>
+ ${cub.perRack.map(pr=>`<div class="card" style="margin-top:12px;break-inside:avoid"><h3>3b · Rack frontal · ${esc(pr.r.label)} <small>${pr.rk?esc(pr.rk.code)+' · '+pr.rk.u+' U':''}</small></h3>${rackFront(pr,{print:true})}</div>`).join('')}
+ <div class="card" style="margin-top:12px"><h3>4 · Presupuesto (CLP)</h3><table><thead><tr><th>Ítem</th><th class="n">Cant.</th><th class="n">P. unit. neto</th><th class="n">Total neto</th><th>Fuente</th></tr></thead><tbody>${[...bud.L,...bud.T].map(l=>`<tr><td>${esc(l.name)}</td><td class="n">${l.qty}</td><td class="n">${clp(l.price)}</td><td class="n">${clp(l.total)}</td><td>${l.src==='LK'?'LK (lk.cl)':l.src==='EXT'?'Externa'+(l.store?': '+esc(l.store):''):'Estimado'}${l.oos?' (agotado en LK)':''}</td></tr>`).join('')}${bud.LB.map(l=>`<tr><td>Mano de obra: ${esc(l.name)}</td><td class="n">${l.qty}</td><td class="n">${clp(l.price)}</td><td class="n">${clp(l.total)}</td><td>Estimado</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3">Subtotal</td><td class="n">${clp(bud.sub)}</td><td></td></tr><tr><td colspan="3">Imprevistos ${S.P.imprev}%</td><td class="n">${clp(bud.imp)}</td><td></td></tr><tr><td colspan="3">Neto</td><td class="n">${clp(bud.neto)}</td><td></td></tr><tr><td colspan="3">IVA ${S.P.iva}%</td><td class="n">${clp(bud.iva)}</td><td></td></tr><tr><td colspan="3">TOTAL</td><td class="n">${clp(bud.total)}</td><td></td></tr></tfoot></table><p class="tag" style="margin-top:8px">Precios de lista netos de LK (lk.cl), consultados el 24-11-2026. Los ítems marcados “Estimado” deben reemplazarse por cotización.</p></div>
+ <div class="card" style="margin-top:12px"><h3>5 · Red inalámbrica</h3><p>${c.wifi.aps.length} AP (${esc(S.sel.ap)}), cobertura estimada ${c.wifi.ok?num(c.wifi.pct,0)+'%':'—'} con radio ${S.P.wifiRadius} m. ${esc(S.P.wifiJust||'')}</p>${S.plan.src?planSVG({cov:true,print:true}):''}</div>
+ <div class="card" style="margin-top:12px"><h3>6 · Plan de trabajo</h3>${sc?`<p style="margin-bottom:8px">Duración ${sc.len} días hábiles desde ${dateStr(sc.start)}. ${esc(S.method||'')}</p><table><thead><tr><th>ID</th><th>Tarea</th><th>Responsable</th><th class="n">Días</th><th>Inicio</th><th>Término</th><th>Pred.</th><th>Crítica</th></tr></thead><tbody>${sc.rows.map(r=>`<tr><td>${r.t.id}</td><td>${esc(r.t.name)}</td><td>${esc(S.meta.members[r.t.resp]||'')}</td><td class="n">${r.d}</td><td>${dateStr(r.date0)}</td><td>${dateStr(r.date1)}</td><td>${esc(r.t.deps.join(', '))}</td><td>${r.crit?'sí':''}</td></tr>`).join('')}</tbody></table>`:'<div class="note">Sin Gantt.</div>'}</div>
+ <div class="card" style="margin-top:12px"><h3>7 · Riesgos y seguridad</h3><table><thead><tr><th>ID</th><th>Riesgo</th><th>Tipo</th><th class="n">P×I</th><th>Mitigación</th></tr></thead><tbody>${S.risks.slice().sort((a,b)=>riskScore(b)-riskScore(a)).map(r=>`<tr><td>${r.id}</td><td>${esc(r.desc)}</td><td>${r.type}</td><td class="n">${r.P}×${r.I}=${riskScore(r)} (${riskLevel(riskScore(r))[0]})</td><td>${esc(r.mit)}</td></tr>`).join('')}</tbody></table><p style="margin-top:8px"><b>Medidas de seguridad:</b> ${SAFETY.filter(x=>S.safety[x[0]]).map(x=>esc(x[1])).join('; ')||'—'}.</p></div>`}};
+/* ---------- ENTREGA / DEFENSA ---------- */
+const PT={left:600,run:false,t:null};
+const fmtT=s=>`${pad(Math.floor(s/60))}:${pad(s%60)}`;
+function ptTick(){if(PT.left>0)PT.left--;else ptStop();ptDraw()}
+function ptStart(){if(PT.run)return;PT.run=true;PT.t=setInterval(ptTick,1000);ptDraw()}
+function ptStop(){PT.run=false;clearInterval(PT.t);ptDraw()}
+function ptDraw(){$$('.pt-time').forEach(e=>{e.textContent=fmtT(PT.left);e.style.filter=PT.left<60?'hue-rotate(160deg)':''});const m=Math.max(1,S.meta.members.filter(x=>x.trim()).length),per=600/m,el=600-PT.left;$$('.pt-seg i b').forEach((b,i)=>{b.style.width=clamp((el-i*per)/per*100,0,100)+'%'});$$('.pt-run').forEach(b=>b.textContent=PT.run?'Pausar':'Iniciar')}
+function readme(){const c=C(),cub=c.cub,bud=c.bud,st=linkStats(c.links);return`# ${S.meta.name}
+
+${S.meta.course}${S.meta.client?`\n**Cliente (caso de estudio):** ${S.meta.client}`:''}
+
+## Descripción
+Planificación y cubicación de una red de datos de cobre (UTP Cat6) a partir de un plano arquitectónico: escala, ubicación de rack y salidas, trazado en topología estrella con validación de enlaces permanentes ≤ ${S.P.maxLink} m (TIA/EIA-568), cubicación de materiales, presupuesto en CLP con IVA, red inalámbrica, carta Gantt y análisis de riesgos.
+
+## Resultados del caso
+- Salidas: ${cub.nS} simples, ${cub.nD} dobles y ${cub.nAP} Access Points (${cub.ports} cables).
+- Enlace más largo: ${st.max!=null?num(st.max)+' m':'—'} (${st.cnt.err?st.cnt.err+' exceden el límite':'todos cumplen ≤ '+S.P.maxLink+' m'}).
+- Cable: ${num(cub.cableM,0)} m con merma (${cub.bob} bobina(s)).
+- Presupuesto total: ${clp(bud.total)} IVA incluido.
+
+## Uso
+1. Abrir \`index.html\` (no requiere instalación ni servidor) o el enlace de Cloudflare Pages${S.meta.pages?`: ${S.meta.pages}`:''}.
+2. Cargar el plano (PNG/JPG) y calibrar la escala con una medida conocida.
+3. Ubicar rack, salidas simples/dobles y Access Points; trazar las rutas.
+4. Revisar enlaces, cubicación, presupuesto, Gantt y riesgos; exportar el informe.
+Los datos se guardan en el navegador; usar *Exportar JSON* para respaldar o compartir el proyecto.
+
+## Fuentes de precios
+Precios netos (sin IVA) ingresados por el equipo, con la fuente indicada para cada uno (LK, tienda externa o cotización).
+
+## Integrantes
+${S.meta.members.filter(x=>x.trim()).map(x=>`- ${x}`).join('\n')||'- (completar)'}
+`}
+function defenseQs(){const c=C(),st=linkStats(c.links),cub=c.cub,bud=c.bud,P=S.P,sc=S.tasks.length?sched():null,top=S.risks.slice().sort((a,b)=>riskScore(b)-riskScore(a))[0],ml=st.maxLink;
+ return[
+ ['¿Cómo calculaste la longitud de un enlace?',ml?`Mido la ruta trazada sobre el plano con la escala calibrada (1 m = ${num(ppm(),2)} px) y le sumo las bajadas (${P.dropRack} m en el rack y ${P.dropOutlet} m en la salida) y la holgura de servicio (${P.slackRack+P.slackOutlet} m). Ejemplo: ${ml.id} = ${num(ml.h)} m horizontales + ${num(ml.v)} m de bajadas + ${num(ml.sl)} m de holgura = ${num(ml.tot)} m.`:'Mido la ruta sobre el plano calibrado y sumo bajadas y holgura.'],
+ ['¿Por qué el límite es 90 m si Ethernet llega a 100 m?','TIA/EIA-568 define 90 m de enlace permanente (cable horizontal entre patch panel y salida) más hasta 10 m de patch cords entre ambos extremos, que completan los 100 m del canal.'],
+ ['¿Qué hiciste con los enlaces que superaban el límite?',st.cnt.err?`Actualmente ${st.cnt.err} enlace(s) exceden ${P.maxLink} m. La solución es un segundo rack/IDF cerca de ese grupo o reubicar el rack hacia el centro de carga.`:`Todos los enlaces cumplen. El más largo es ${st.max!=null?num(st.max)+' m':'—'}; si alguno hubiera excedido, la solución era un segundo rack o reubicar el existente (se aplicó/analizó con la sugerencia automática del módulo Enlaces).`],
+ ['¿Cómo justificas la holgura y la merma?',`Holgura de ${P.slackOutlet} m en la salida y ${P.slackRack} m en el rack para re-terminar; bajadas verticales por cada extremo; y ${P.merma}% de merma por cortes, errores y puntas de bobina. Resultado: ${num(cub.netM)} m netos → ${num(cub.cableM)} m → ${cub.bob} bobina(s).`],
+ ['¿Por qué Cat6 y no Cat5e o Cat6A?','Cat6 soporta 1 Gbps con holgura hasta 100 m y 10 Gbps en tramos cortos (hasta unos 55 m, según entorno), con un costo bastante menor que Cat6A. Cat5e queda al límite para crecimiento; Cat6A se justificaría si se necesitaran 10 Gbps en toda la red.'],
+ ['¿Cómo definiste el tamaño del rack y de los paneles?',cub.perRack.map(x=>`${x.r.label}: ${x.cnt} puertos con ${P.reserva}% de reserva → ${x.panels} panel(es) de ${cub.panel.ports} puertos; ${x.uNeed}U requeridas (paneles, organizadores, switch y PDU con 20% de crecimiento) → gabinete ${x.rk?x.rk.u+'U':'—'}.`).join(' ')||'Se calcula por cantidad de puertos.'],
+ ['¿De dónde salen los precios?','Los precios netos los ingresó el equipo producto por producto, indicando la fuente (LK, tienda externa con enlace o cotización). A eso se suma mano de obra, imprevistos de '+P.imprev+'% e IVA de '+P.iva+'%.'],
+ ['¿Qué parte del presupuesto es estimada?',`Es estimado lo que está marcado ESTIMADO o cotización (organizador, PDU, ferretería, soportes y mano de obra): ${bud.est} ítem(s) de material y la mano de obra (${clp(bud.lab)}). El resto tiene la fuente que indicó el equipo en cada fila.`],
+ ['¿Cómo aseguras la cobertura WiFi?',`${c.wifi.aps.length} AP con radio referencial de ${P.wifiRadius} m cubren ${c.wifi.ok?num(c.wifi.pct,0)+'%':'—'} del área útil. No considera atenuación de muros, por eso se validaría con una medición en sitio y se deja canalización para un AP adicional.`],
+ ['¿Cuál es la ruta crítica y por qué?',sc?`${sc.rows.filter(r=>r.crit).map(r=>r.t.id+' '+r.t.name).join(' → ')}. Son las tareas sin holgura: un atraso en cualquiera retrasa la entrega (${sc.len} días hábiles).`:'Aún no hay Gantt.'],
+ ['¿Cuál es el principal riesgo y cómo lo mitigas?',top?`${top.desc} (P×I = ${top.P}×${top.I} = ${riskScore(top)}). Mitigación: ${top.mit}.`:'—'],
+ ['¿Qué esquema de terminación usaste y cómo verificas?','Esquema T568B en ambos extremos (consistente), punchadora de impacto en jacks y patch panel, y prueba de cada enlace con tester. Para certificación formal se requiere un certificador de campo.']]}
+views.delivery={update(el){
+ const m=S.meta.members,rub=S.rub,c=C(),md=readme(),n=Math.max(1,m.filter(x=>x.trim()).length);
+ el.innerHTML=hdr('Entrega, presentación y defensa','11 · ENTREGA','Todo lo que pide la pauta fuera de la herramienta: repositorio con README y commits de todos, despliegue en Cloudflare Pages, exposición de 10 minutos y defensa individual de 5.',`<button class="btn pri" data-act="present">Modo presentación</button>`)+
+ `<div class="grid g2"><div class="card"><h3>Repositorio y despliegue</h3>${fld('URL del repositorio GitHub','meta.repo',{ph:'https://github.com/usuario/repo'})}${fld('Enlace público de Cloudflare Pages','meta.pages',{ph:'https://proyecto.pages.dev'})}<div class="row" style="margin-bottom:10px"><label class="row" style="cursor:pointer"><input type="checkbox" data-b="meta.readmeOk" data-ty="b" ${S.meta.readmeOk?'checked':''}> README.md subido</label><label class="row" style="cursor:pointer"><input type="checkbox" data-b="meta.deployOk" data-ty="b" ${S.meta.deployOk?'checked':''}> Despliegue verificado (abre sin errores)</label></div><div class="fld"><label class="f">Commits por integrante</label>${m.map((x,i)=>`<div class="row" style="margin-bottom:6px"><span style="width:150px;font-size:12.5px">${esc(x||'Integrante '+(i+1))}</span><input type="number" min="0" style="width:90px" data-b="meta.commits.${i}" data-ty="n" value="${esc(S.meta.commits[i])}"></div>`).join('')}<small>La pauta exige historial con aportes de todos: revisa en GitHub → Insights → Contributors.</small></div></div>
+ <div class="card"><h3>Pasos para publicar</h3><pre class="code">git init
+git add .
+git commit -m "Planificación de red UTP: versión inicial"
+git branch -M main
+git remote add origin &lt;URL-del-repo&gt;
+git push -u origin main</pre><ol style="padding-left:20px;line-height:1.8;color:var(--muted);font-size:12.5px;margin-top:10px"><li>Cada integrante clona el repo y hace sus propios commits (que no los haga una sola persona).</li><li>En Cloudflare: <b>Workers &amp; Pages → Create → Pages → Connect to Git</b>.</li><li>Framework preset: <b>None</b>; build command vacío; output directory <b>/</b>.</li><li>Cada <i>push</i> a <code>main</code> redespliega solo. Copia el enlace <code>*.pages.dev</code> aquí.</li></ol></div></div>
+ <div class="card" style="margin-top:14px"><h3>README.md generado <small>con los datos reales del caso</small></h3><div class="row" style="margin-bottom:10px"><button class="btn" data-act="copy-readme">Copiar</button><button class="btn" data-act="dl-readme">Descargar README.md</button></div><pre class="code" style="max-height:260px">${esc(md)}</pre></div>
+ <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Ensayo de la exposición <small>10 min, todos participan</small></h3><div style="text-align:center"><div class="timer pt-time">${fmtT(PT.left)}</div><div class="seg pt-seg" style="margin:10px 0">${Array.from({length:n},()=>'<i><b></b></i>').join('')}</div><div class="row" style="justify-content:center;margin-bottom:12px"><button class="btn pri pt-run" data-act="pt-toggle">${PT.run?'Pausar':'Iniciar'}</button><button class="btn" data-act="pt-reset">Reiniciar</button></div></div><table><tbody>${m.filter(x=>x.trim()).map((x,i)=>`<tr><td>${esc(x)}</td><td class="n mono">${fmtT(Math.round(600/n*i))} – ${fmtT(Math.round(600/n*(i+1)))}</td></tr>`).join('')}</tbody></table><div class="hr"></div>${[['ensayo','Ensayamos la exposición completa'],['cronometro','Cumplimos los 10 minutos'],['todos','Todos los integrantes exponen']].map(([k,t])=>`<label class="row" style="margin-bottom:6px;cursor:pointer"><input type="checkbox" data-rub="${k}" ${rub[k]?'checked':''}> ${t}</label>`).join('')}</div>
+ <div class="card"><h3>Banco de preguntas de defensa <small>respuestas con tus datos reales</small></h3><p style="color:var(--muted);margin-bottom:10px;font-size:12.5px">La defensa es <b>individual</b>: cada integrante debe poder responder cualquiera de estas. Léanlas en voz alta y cambien de respondedor.</p>${defenseQs().map(([q,a])=>`<details class="qa"><summary>${esc(q)}</summary><div>${esc(a)}</div></details>`).join('')}<label class="row" style="margin-top:8px;cursor:pointer"><input type="checkbox" data-rub="defensa" ${rub.defensa?'checked':''}> Cada integrante practicó estas preguntas</label></div></div>`;ptDraw()}};
+
+/* ---------- RACK FRONTAL ---------- */
+const RKU=30; // alto en px de 1U
+const RKIND={
+ RT:{n:'Router / Firewall',u:1,c:'#ff3fd0'},
+ ODF:{n:'ODF fibra (troncal)',u:1,c:'#ffc23d'},
+ PP:{n:'Patch panel 24p Cat6',u:1,c:'#22e6ff',ports:24},
+ ORG:{n:'Organizador horizontal',u:1,c:'#7d92ad'},
+ SW:{n:'Switch 24p PoE',u:1,c:'#38f59a',ports:24},
+ SW48:{n:'Switch 48p PoE',u:1,c:'#38f59a',ports:48},
+ SRV:{n:'Servidor / NAS',u:2,c:'#a45cff'},
+ UPS:{n:'UPS',u:2,c:'#ffc23d'},
+ PDU:{n:'Regleta de poder',u:1,c:'#ff8a3d'},
+ SHF:{n:'Bandeja',u:1,c:'#4d607a'},
+ BLK:{n:'Tapa ciega',u:1,c:'#2a3750'}};
+const RSEL={r:null,id:null};
+function rackAuto(pr){const it=[],first=racks()[0]&&racks()[0].id===pr.r.id;let u=1;
+ const add=(k,x={})=>{it.push({id:'a'+it.length+k,k,u0:u,lbl:'',...x});u+=RKIND[k].u};
+ add(first?'RT':'ODF');for(let i=1;i<=pr.panels;i++){add('PP',{pn:i});add('ORG')}
+ for(let i=1;i<=pr.swU;i++)add('SW',{sn:i});add('PDU');return it}
+function rackItems(pr){return S.rackCfg&&S.rackCfg[pr.r.id]?S.rackCfg[pr.r.id]:rackAuto(pr)}
+function rackMap(pr,items){ // asigna enlaces a puertos de patch panel y switch
+ const ppp=(catOf(S.sel.panel)||{ports:24}).ports,L=C().links.filter(l=>l.rack&&l.rack.id===pr.r.id);
+ const pp={},sw={};
+ L.forEach((l,i)=>{const p=Math.floor(i/ppp)+1,q=i%ppp;(pp[p]=pp[p]||[])[q]=l});
+ const sws=items.filter(x=>x.k==='SW'||x.k==='SW48').sort((a,b)=>(a.sn||0)-(b.sn||0));let off=0;
+ sws.forEach(s=>{const n=RKIND[s.k].ports;sw[s.id]=L.slice(off,off+n);off+=n});
+ return{L,pp,sw,swCap:sws.reduce((a,s)=>a+RKIND[s.k].ports,0),ppCap:items.filter(x=>x.k==='PP').length*ppp,ppp}}
+function rackChecks(pr,items,m){const w=[],H=pr.rk?pr.rk.u:42,end=items.reduce((a,x)=>Math.max(a,x.u0+RKIND[x.k].u-1),0);
+ if(end>H)w.push(`Los equipos ocupan ${end} U y el gabinete ${pr.rk?pr.rk.code:''} tiene ${H} U. Elige un gabinete mayor en Presupuesto o quita equipos.`);
+ const occ={};let ov=false;items.forEach(x=>{for(let k=0;k<RKIND[x.k].u;k++){if(occ[x.u0+k])ov=true;occ[x.u0+k]=1}});if(ov)w.push('Hay equipos superpuestos.');
+ if(m.L.length>m.ppCap)w.push(`Faltan ${m.L.length-m.ppCap} puertos de patch panel (hay ${m.ppCap}, se necesitan ${m.L.length}). Agrega un patch panel.`);
+ if(m.L.length>m.swCap)w.push(`Faltan ${m.L.length-m.swCap} puertos de switch (hay ${m.swCap}). Agrega un switch.`);
+ const hv=items.filter(x=>x.k==='UPS'||x.k==='SRV');if(hv.some(x=>x.u0<H/2&&H>=9))w.push('UPS o servidor en la mitad superior: por peso y estabilidad se instalan abajo.');
+ const pps=items.filter(x=>x.k==='PP').sort((a,b)=>a.u0-b.u0);if(pps.length&&!items.some(x=>x.k==='ORG'))w.push('Sin organizador horizontal: los patch cords quedan sin guía y se enredan.');
+ return w}
+function rackFront(pr,o={}){const items=rackItems(pr),m=rackMap(pr,items),H=Math.max(pr.rk?pr.rk.u:9,items.reduce((a,x)=>Math.max(a,x.u0+RKIND[x.k].u-1),0));
+ const col={ok:'#38f59a',warn:'#ffc23d',err:'#ff4d6d',pend:'#9aa8bd',noscale:'#9aa8bd',norack:'#9aa8bd'};
+ const portsHtml=(arr,n,cls)=>{let h='';for(let i=0;i<n;i++){const l=arr&&arr[i];h+=`<i class="${cls} ${l?'on':''}" ${l?`style="--pc:${col[l.status]}" title="${esc(l.id)} · ${esc(l.room||'—')} · ${l.tot!=null?num(l.tot)+' m':'sin medir'}"`:`title="libre (reserva)"`}><b>${i+1}</b></i>`}return h};
+ const body=it=>{const K=RKIND[it.k],nm=esc(it.lbl||(it.k==='PP'?'PP'+it.pn:it.k==='SW'||it.k==='SW48'?'SW'+(it.sn||''):K.n));
+  let inner='';
+  if(it.k==='PP')inner=`<div class="rkports">${portsHtml(m.pp[it.pn],m.ppp,'pt')}</div>`;
+  else if(it.k==='SW'||it.k==='SW48'){const n=K.ports;inner=`<div class="rkports sw">${portsHtml(m.sw[it.id],n,'pt')}</div><div class="rkup"><i></i><i></i></div>`}
+  else if(it.k==='PDU')inner=`<div class="rkports">${'<i class="pt pdu"></i>'.repeat(8)}</div>`;
+  else if(it.k==='ORG')inner='<div class="rkorg">'+'<i></i>'.repeat(12)+'</div>';
+  else if(it.k==='ODF')inner='<div class="rkports">'+'<i class="pt odf"></i>'.repeat(12)+'</div>';
+  else if(it.k==='UPS')inner='<div class="rkups"><span class="led"></span> 100% · en línea</div>';
+  else if(it.k==='RT')inner='<div class="rkports">'+'<i class="pt rt"></i>'.repeat(5)+'<i class="pt sfp"></i><i class="pt sfp"></i></div>';
+  return`<div class="rkit ${RSEL.id===it.id&&RSEL.r===pr.r.id?'sel':''}" data-ri="${esc(it.id)}" data-rr="${esc(pr.r.id)}" style="top:${(it.u0-1)*RKU}px;height:${K.u*RKU-2}px;--kc:${K.c}"><span class="rkn">${nm}</span>${inner}</div>`};
+ let rail='';for(let u=1;u<=H;u++)rail+=`<div class="ru" style="top:${(u-1)*RKU}px;height:${RKU}px"><span>${u}</span></div>`;
+ return`<div class="rkwrap ${o.print?'print':''}"><div class="rkcab" style="height:${H*RKU}px">${rail}<div class="rkbody" data-rk="${esc(pr.r.id)}" style="height:${H*RKU}px">${items.map(body).join('')}</div></div></div>`}
+views.rack={update(el){
+ const c=C(),prs=c.cub.perRack;
+ if(!prs.length){el.innerHTML=hdr('Rack frontal','06 · RACK FRONTAL','Vista de frente del gabinete: qué equipos lleva y a qué puerto va cada cable.')+'<div class="note">Primero ubica al menos un rack y salidas en el plano.</div>';return}
+ if(!RSEL.r||!prs.some(x=>x.r.id===RSEL.r)){RSEL.r=prs[0].r.id;RSEL.id=null}
+ const pr=prs.find(x=>x.r.id===RSEL.r),items=rackItems(pr),m=rackMap(pr,items),warns=rackChecks(pr,items,m),sel=items.find(x=>x.id===RSEL.id);
+ const usedU=items.reduce((a,x)=>a+RKIND[x.k].u,0),H=pr.rk?pr.rk.u:0,mat=!!(S.rackCfg&&S.rackCfg[pr.r.id]);
+ const det=()=>{if(!sel)return'<div class="note">Haz clic en un equipo para ver sus conexiones. Arrástralo hacia arriba o abajo para cambiarlo de posición.</div>';
+  const K=RKIND[sel.k],arr=sel.k==='PP'?m.pp[sel.pn]:(sel.k==='SW'||sel.k==='SW48')?m.sw[sel.id]:null,n=sel.k==='PP'?m.ppp:K.ports;
+  let t='';if(n){t=`<div class="tw" style="max-height:300px;overflow:auto"><table><thead><tr><th>Puerto</th><th>Salida</th><th>Recinto</th><th class="n">m</th></tr></thead><tbody>${Array.from({length:n},(_,i)=>{const l=arr&&arr[i];return`<tr><td class="mono">${i+1}</td><td class="mono">${l?esc(l.id):'<span style="color:var(--dim)">libre</span>'}</td><td>${l?esc(l.room||'—'):''}</td><td class="n">${l&&l.tot!=null?num(l.tot):''}</td></tr>`}).join('')}</tbody></table></div>`}
+  return`<h3>${esc(K.n)} <small>${K.u} U · U${sel.u0}${K.u>1?'–U'+(sel.u0+K.u-1):''}</small></h3><div class="row" style="margin-bottom:10px;gap:6px"><input class="in" data-rlbl value="${esc(sel.lbl||'')}" placeholder="Etiqueta (ej. SW-PRINCIPAL)" style="flex:1;min-width:0"><button class="btn sm" data-act="rk-mv:-1">↑</button><button class="btn sm" data-act="rk-mv:1">↓</button><button class="btn sm dng" data-act="rk-del">Quitar</button></div>${t}`};
+ el.innerHTML=hdr('Rack frontal','06 · RACK FRONTAL','Así se ve el gabinete de frente. Cada cuadrito del patch panel es un cable que baja a una salida del plano; arrastra los equipos para ordenarlos.',`<button class="btn" data-act="rk-auto">Ordenar automático</button>`)+
+ `<div class="row" style="margin-bottom:12px;gap:8px;flex-wrap:wrap">${prs.map(x=>`<button class="btn ${x.r.id===pr.r.id?'pri':''}" data-act="rk-pick:${esc(x.r.id)}">${esc(x.r.label)} <small style="color:var(--muted)">${x.cnt} cables</small></button>`).join('')}</div>
+ <div class="rkgrid"><div class="card"><h3>${esc(pr.r.label)} <small>${pr.rk?esc(pr.rk.code)+' · '+H+' U':'sin gabinete'}</small></h3>${rackFront(pr)}</div>
+ <div style="display:flex;flex-direction:column;gap:14px;min-width:0"><div class="grid g3"><div class="card kpi"><div class="l">Espacio</div><div class="v">${usedU}/${H||'—'} U</div><div class="s">${H?Math.max(0,H-usedU)+' U libres':''}</div></div><div class="card kpi ${m.L.length>m.ppCap?'err':'ok'}"><div class="l">Puertos patch panel</div><div class="v">${m.L.length}/${m.ppCap}</div><div class="s">${Math.max(0,m.ppCap-m.L.length)} de reserva</div></div><div class="card kpi ${m.L.length>m.swCap?'err':'ok'}"><div class="l">Puertos switch</div><div class="v">${m.L.length}/${m.swCap}</div><div class="s">${Math.max(0,m.swCap-m.L.length)} libres</div></div></div>
+ ${warns.length?`<div class="note warn">${warns.map(w=>'• '+esc(w)).join('<br>')}</div>`:'<div class="note">Sin observaciones: el gabinete cabe, no hay superposiciones y hay puertos para todos los cables.</div>'}
+ <div class="card"><div class="row" style="gap:6px;margin-bottom:12px"><select class="in" id="rkAdd" style="flex:1;min-width:0">${Object.entries(RKIND).map(([k,v])=>`<option value="${k}">${esc(v.n)} (${v.u} U)</option>`).join('')}</select><button class="btn pri" data-act="rk-add">Agregar al rack</button></div>${det()}</div>
+ <div class="note">${mat?'Distribución editada por ti.':'Distribución automática según la cubicación (se actualiza sola si cambias el plano).'} Al mover o agregar equipos queda guardada; los equipos extra no modifican el presupuesto.</div></div></div>`;
+ // arrastre
+ const body=el.querySelector('.rkbody');
+ if(body)body.onpointerdown=e=>{const it=e.target.closest('.rkit');if(!it||e.button)return;const id=it.dataset.ri,item=items.find(x=>x.id===id);if(!item)return;
+  const y0=e.clientY,u00=item.u0,K=RKIND[item.k];let nu=u00,moved=false;it.setPointerCapture(e.pointerId);it.classList.add('drag');
+  const ok=u=>{if(u<1||u+K.u-1>H)return false;return items.every(x=>x.id===id||u+K.u-1<x.u0||u>x.u0+RKIND[x.k].u-1)};
+  it.onpointermove=ev=>{const d=ev.clientY-y0;if(Math.abs(d)>3)moved=true;nu=Math.max(1,Math.min(H-K.u+1,Math.round(u00+d/RKU)));it.style.top=((u00-1)*RKU+d)+'px';it.classList.toggle('bad',!ok(nu))};
+  it.onpointerup=ev=>{it.onpointermove=it.onpointerup=null;try{it.releasePointerCapture(ev.pointerId)}catch(_){}
+   RSEL.id=id;RSEL.r=pr.r.id;
+   if(moved&&nu!==u00&&ok(nu))mutate(s=>{const a=rkEdit(s,pr);a.find(x=>x.id===id).u0=nu},{});
+   else{if(moved&&nu!==u00)toast('Ahí no cabe: hay otro equipo o se sale del gabinete','warn');refresh()}}};
+ const li=el.querySelector('[data-rlbl]');if(li)li.onchange=()=>mutate(s=>{const a=rkEdit(s,pr);a.find(x=>x.id===RSEL.id).lbl=li.value.trim()},{})}};
+function rkEdit(s,pr){s.rackCfg=s.rackCfg||{};if(!s.rackCfg[pr.r.id])s.rackCfg[pr.r.id]=JSON.parse(JSON.stringify(rackAuto(pr)));return s.rackCfg[pr.r.id]}
+function rkCur(){const prs=C().cub.perRack;return prs.find(x=>x.r.id===RSEL.r)}
+function rkFree(pr,items,u){const H=pr.rk?pr.rk.u:42;for(let s=1;s+u-1<=H+6;s++)if(items.every(x=>s+u-1<x.u0||s>x.u0+RKIND[x.k].u-1))return s;return H+1}
+function rackActs(){
+ACT['rk-pick']=a=>{RSEL.r=a;RSEL.id=null;refresh()};
+ACT['rk-auto']=()=>{const pr=rkCur();if(!pr)return;mutate(s=>{if(s.rackCfg)delete s.rackCfg[pr.r.id]});RSEL.id=null;toast('Distribución automática restaurada','ok')};
+ACT['rk-add']=()=>{const pr=rkCur(),k=$('#rkAdd').value;if(!pr)return;let nid;
+ mutate(s=>{const a=rkEdit(s,pr),n={id:'x'+uid(),k,u0:rkFree(pr,a,RKIND[k].u),lbl:''};
+  if(k==='PP')n.pn=Math.max(0,...a.filter(x=>x.k==='PP').map(x=>x.pn||0))+1;
+  if(k==='SW'||k==='SW48')n.sn=Math.max(0,...a.filter(x=>x.k==='SW'||x.k==='SW48').map(x=>x.sn||0))+1;
+  a.push(n);nid=n.id});RSEL.id=nid};
+ACT['rk-del']=()=>{const pr=rkCur();if(!pr||!RSEL.id)return;const id=RSEL.id;mutate(s=>{const a=rkEdit(s,pr);s.rackCfg[pr.r.id]=a.filter(x=>x.id!==id)});RSEL.id=null};
+ACT['rk-mv']=a=>{const pr=rkCur();if(!pr||!RSEL.id)return;const d=+a,id=RSEL.id,H=pr.rk?pr.rk.u:42,items=rackItems(pr),it=items.find(x=>x.id===id);if(!it)return;const K=RKIND[it.k],nu=it.u0+d;
+ if(nu<1||nu+K.u-1>H||!items.every(x=>x.id===id||nu+K.u-1<x.u0||nu>x.u0+RKIND[x.k].u-1)){toast('No se puede mover más: hay otro equipo o es el borde','warn');return}
+ mutate(s=>{rkEdit(s,pr).find(x=>x.id===id).u0=nu})};
+}
+
+/* ---------- BIBLIOTECA DE PROYECTOS ---------- */
+const LUI={q:'',sort:'manual',st:'all'};
+const LST={borrador:['Borrador','#7d92ad'],curso:['En curso','#22e6ff'],entregado:['Entregado','#38f59a']};
+function libStats(){try{const c=C(),st=linkStats(c.links),b=c.bud;return{cables:st.n,max:st.max,err:st.cnt.err,pend:st.cnt.pend,racks:racks().length,aps:c.cub.nAP,total:b.falta||!b.L.length?null:Math.round(b.total),falta:b.falta,wifi:c.wifi&&c.wifi.pct!=null?Math.round(c.wifi.pct):null,tasks:S.tasks.length}}catch(e){return{}}}
+function libThumb(){try{if(!S.plan||!S.plan.w||!S.nodes.length)return'';const W=S.plan.w,H=S.plan.h,m=Math.max(W,H),c=C(),col={ok:'#38f59a',warn:'#ffc23d',err:'#ff4d6d'};
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">`;
+ c.links.forEach(l=>{if(!l.rack)return;const pts=polyOf(l.node,l.rack);s+=`<polyline points="${pts.map(p=>Math.round(p.x)+','+Math.round(p.y)).join(' ')}" fill="none" stroke="${col[l.status]||'#7d92ad'}" stroke-width="${(m/260).toFixed(1)}" opacity=".85"/>`});
+ const r=m/110;S.nodes.forEach(n=>{const k=n.t==='RK'?'#ff3fd0':n.t==='AP'?'#38f59a':n.t==='D'?'#a45cff':'#22e6ff';s+=n.t==='RK'?`<rect x="${Math.round(n.x-r*1.3)}" y="${Math.round(n.y-r*1.3)}" width="${Math.round(r*2.6)}" height="${Math.round(r*2.6)}" fill="${k}"/>`:`<circle cx="${Math.round(n.x)}" cy="${Math.round(n.y)}" r="${Math.round(r)}" fill="${k}"/>`});
+ return s+'</svg>'}catch(e){return''}}
+function libMeta(){const m=LIB.meta[LIB.cur];if(!m)return;m.name=(S.meta.name||'').trim()||m.name;m.updated=Date.now();m.stats=libStats();m.thumb=libThumb();libSave()}
+function libCreate(name,data){const id=uid();let nm=name.trim()||'Proyecto sin nombre',n=2;const names=new Set(Object.values(LIB.meta).map(x=>x.name));while(names.has(nm))nm=name.trim()+' ('+(n++)+')';
+ const o=data?merge(DEF(),data):DEF();o.meta.name=nm;try{localStorage.setItem(PK(id),JSON.stringify(o))}catch(e){toast('No hay espacio en el navegador: exporta o elimina proyectos','err');return null}
+ LIB.meta[id]={name:nm,created:Date.now(),updated:Date.now(),status:'borrador',pin:false};LIB.order.unshift(id);libSave();return id}
+function openProject(id,view){if(!id||!LIB.meta[id])return;if(LIB.cur&&LIB.cur!==id)saveNow();LIB.cur=id;libSave();S=null;load();hist=[];REV++;PV.fitDone=false;PV.selId=null;RSEL.r=null;RSEL.id=null;planImage();libMeta();go(view||'panel')}
+const ago=t=>{const d=(Date.now()-t)/1000;return d<60?'hace instantes':d<3600?'hace '+Math.floor(d/60)+' min':d<86400?'hace '+Math.floor(d/3600)+' h':d<2592000?'hace '+Math.floor(d/86400)+' d':dateStr(new Date(t))};
+function libList(){const q=LUI.q.trim().toLowerCase();let ids=LIB.order.filter(id=>(LUI.st==='all'||LIB.meta[id].status===LUI.st)&&(!q||LIB.meta[id].name.toLowerCase().includes(q)));
+ if(LUI.sort==='recent')ids.sort((a,b)=>LIB.meta[b].updated-LIB.meta[a].updated);else if(LUI.sort==='name')ids.sort((a,b)=>LIB.meta[a].name.localeCompare(LIB.meta[b].name,'es',{numeric:true}));else if(LUI.sort==='created')ids.sort((a,b)=>LIB.meta[b].created-LIB.meta[a].created);
+ return[...ids.filter(i=>LIB.meta[i].pin),...ids.filter(i=>!LIB.meta[i].pin)]}
+function libUsage(){let b=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);b+=(k.length+(localStorage.getItem(k)||'').length)*2}}catch(e){}return b}
+function libCard(id,i,drag){const m=LIB.meta[id],s=m.stats||{},st=LST[m.status]||LST.borrador,cur=id===LIB.cur;
+ const thumb=m.thumb?`<div class="lthumb">${m.thumb}</div>`:`<div class="lthumb empty"><span>SIN PLANO AÚN</span></div>`;
+ const norm=s.cables?(s.err?`<span class="lk err">${s.err} &gt; 90 m</span>`:s.pend?`<span class="lk warn">${s.pend} sin trazar</span>`:'<span class="lk ok">cumple 90 m</span>'):'<span class="lk">sin enlaces</span>';
+ return`<div class="lcard ${cur?'cur':''} ${m.pin?'pin':''}" data-lid="${id}" style="--i:${i}" ${drag?'draggable="true"':''}>
+ <div class="lcover">${thumb}<button class="lpin ${m.pin?'on':''}" data-act="lib-pin:${id}" title="${m.pin?'Quitar de destacados':'Destacar'}">★</button>${cur?'<span class="lcurb">ABIERTO</span>':''}<button class="lst" data-act="lib-status:${id}" style="--sc:${st[1]}" title="Cambiar estado">● ${st[0]}</button></div>
+ <div class="lbody"><div class="lname"><b title="${esc(m.name)}">${esc(m.name)}</b><button class="ico" data-act="lib-rename:${id}" title="Renombrar">✎</button></div>
+ <div class="lmeta">${s.cables!=null?`<span><b>${s.cables}</b> cables</span><span><b>${s.max!=null?num(s.max,1)+' m':'—'}</b> máx</span><span><b>${s.racks||0}</b> rack</span><span><b>${s.aps||0}</b> AP</span>`:'<span>proyecto nuevo</span>'}</div>
+ <div class="lmeta">${norm}<span class="lk ${s.total?'':'warn'}">${s.total?'$'+clp(s.total).replace('$',''):(s.falta?'faltan '+s.falta+' precios':'sin presupuesto')}</span></div>
+ <div class="ltime">editado ${ago(m.updated)}</div></div>
+ <div class="lfoot"><button class="btn sm pri" data-act="lib-open:${id}">${cur?'Continuar':'Abrir'} ▸</button><span class="sp"></span>${drag?`<button class="ico" data-act="lib-mv:${id}:-1" title="Mover antes">◀</button><button class="ico" data-act="lib-mv:${id}:1" title="Mover después">▶</button>`:''}<button class="ico" data-act="lib-dup:${id}" title="Duplicar">⧉</button><button class="ico" data-act="lib-exp:${id}" title="Exportar JSON">⇩</button><button class="ico dng" data-act="lib-del:${id}" title="Eliminar">🗑</button></div></div>`}
+function libGrid(){const g=$('#libgrid');if(!g)return;const ids=libList(),drag=LUI.sort==='manual'&&!LUI.q&&LUI.st==='all';
+ if(!LIB.order.length){g.innerHTML=`<div class="lempty"><div class="lgraph"><i></i><i></i><i></i><i></i></div><h3>Aún no tienes proyectos</h3><p>Crea tu primer proyecto de red cableada o carga el caso demo para ver cómo funciona la plataforma.</p><div class="row" style="justify-content:center;gap:10px"><button class="btn pri" data-act="lib-new">＋ Nuevo proyecto</button><button class="btn" data-act="lib-demo">Cargar caso demo</button></div></div>`;return}
+ g.innerHTML=ids.length?ids.map((id,i)=>libCard(id,i,drag)).join(''):'<div class="lempty"><h3>Sin resultados</h3><p>Ningún proyecto coincide con el filtro.</p></div>';
+ if(drag)$$('.lcard',g).forEach(c=>{c.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.dataset.lid);e.dataTransfer.effectAllowed='move';setTimeout(()=>c.classList.add('dragging'),0)};c.ondragend=()=>c.classList.remove('dragging');c.ondragover=e=>{e.preventDefault();c.classList.add('over')};c.ondragleave=()=>c.classList.remove('over');
+  c.ondrop=e=>{e.preventDefault();c.classList.remove('over');const from=e.dataTransfer.getData('text/plain'),to=c.dataset.lid;if(!from||from===to)return;LIB.order=LIB.order.filter(x=>x!==from);LIB.order.splice(LIB.order.indexOf(to),0,from);libSave();libGrid()}})}
+views.library={update(el){
+ if(LIB.cur&&LIB.meta[LIB.cur])try{libMeta()}catch(e){}
+ const n=LIB.order.length,cables=LIB.order.reduce((a,id)=>a+((LIB.meta[id].stats||{}).cables||0),0),use=libUsage(),pct=Math.min(100,use/5e6*100);
+ const cnt=k=>k==='all'?n:LIB.order.filter(id=>LIB.meta[id].status===k).length;
+ el.innerHTML=`<div class="lhero"><div class="lorb"><i>CF</i></div><div><div class="lkick">/// INFRAESTRUCTURA DE REDES · UTP CAT6</div><h1>Biblioteca de proyectos</h1><p>Todos tus diseños de red cableada en un solo lugar: ábrelos, ordénalos, duplícalos o expórtalos.</p></div><div class="lhs"><div><b>${n}</b><small>proyectos</small></div><div><b>${cables}</b><small>cables diseñados</small></div><div><b>${pct<1?'<1':Math.round(pct)}%</b><small>almacenamiento</small></div></div></div>
+ ${pct>70?'<div class="note warn" style="margin-bottom:12px">El navegador tiene poco espacio libre. Exporta tus proyectos a JSON y elimina los que ya no uses.</div>':''}
+ <div class="ltool"><button class="btn pri" data-act="lib-new">＋ Nuevo proyecto</button><button class="btn" data-act="import">⇧ Importar JSON</button><button class="btn" data-act="lib-demo">◈ Caso demo</button><span class="sp"></span>
+ <input class="in" id="libq" placeholder="Buscar proyecto…" value="${esc(LUI.q)}" style="width:210px"><select class="in" id="libsort" style="width:auto"><option value="manual" ${LUI.sort==='manual'?'selected':''}>Orden: manual</option><option value="recent" ${LUI.sort==='recent'?'selected':''}>Más recientes</option><option value="created" ${LUI.sort==='created'?'selected':''}>Fecha de creación</option><option value="name" ${LUI.sort==='name'?'selected':''}>Nombre A–Z</option></select></div>
+ <div class="lchips">${[['all','Todos'],['borrador','Borrador'],['curso','En curso'],['entregado','Entregado']].map(([k,l])=>`<button class="lchip ${LUI.st===k?'on':''}" data-act="lib-filter:${k}">${l} <small>${cnt(k)}</small></button>`).join('')}<span class="sp"></span><small class="tag">${LUI.sort==='manual'&&!LUI.q&&LUI.st==='all'?'Arrastra las tarjetas o usa ◀ ▶ para ordenarlas':'Para ordenar a mano usa “Orden: manual” sin filtros'} · ★ = destacado</small></div>
+ <div class="lgrid" id="libgrid"></div>`;
+ libGrid();
+ const q=$('#libq');q.oninput=()=>{LUI.q=q.value;libGrid()};$('#libsort').onchange=e=>{LUI.sort=e.target.value;views.library.update(el)}}};
+function libActs(){
+ ACT['lib-new']=async()=>{const v=await ask('Nuevo proyecto',`<div class="fld"><label class="f">Nombre del proyecto</label><input class="in" name="name" placeholder="Ej. Red oficina corporativa" autofocus></div><div class="fld" style="margin-top:10px"><label class="f">Punto de partida</label><select class="in" name="tpl"><option value="blank">Proyecto en blanco</option><option value="demo">Caso demo (oficina 80 × 26 m)</option></select></div>`,'Crear');
+  if(!v)return;const id=libCreate(v.name||'Nuevo proyecto');if(!id)return;LIB.cur=id;S=null;load();S.meta.name=LIB.meta[id].name;if(v.tpl==='demo'){const nm=S.meta.name;buildDemo();S.meta.name=nm}hist=[];REV++;PV.fitDone=false;saveNow();openProject(id,v.tpl==='demo'?'plan':'project');toast('Proyecto creado','ok')};
+ ACT['lib-demo']=()=>{const id=libCreate('Oficina corporativa (caso demo)');if(!id)return;LIB.cur=id;S=null;load();buildDemo();S.meta.name=LIB.meta[id].name;REV++;saveNow();openProject(id,'plan');toast('Caso demo cargado como proyecto nuevo','ok')};
+ ACT['lib-open']=id=>openProject(id,'panel');
+ ACT['lib-pin']=id=>{LIB.meta[id].pin=!LIB.meta[id].pin;libSave();libGrid()};
+ ACT['lib-status']=id=>{const ks=Object.keys(LST),m=LIB.meta[id];m.status=ks[(ks.indexOf(m.status)+1)%ks.length];libSave();libGrid()};
+ ACT['lib-filter']=k=>{LUI.st=k;views.library.update($('#v-library'))};
+ ACT['lib-mv']=a=>{const[id,d]=a.split(':'),i=LIB.order.indexOf(id),j=i+(+d);if(j<0||j>=LIB.order.length)return;LIB.order.splice(i,1);LIB.order.splice(j,0,id);libSave();libGrid()};
+ ACT['lib-rename']=async id=>{const v=await ask('Renombrar proyecto',`<div class="fld"><label class="f">Nombre</label><input class="in" name="name" value="${esc(LIB.meta[id].name)}" autofocus></div>`,'Guardar');if(!v||!v.name.trim())return;const nm=v.name.trim().slice(0,80);
+  if(id===LIB.cur){S.meta.name=nm;saveNow()}else{try{const o=JSON.parse(localStorage.getItem(PK(id)));o.meta=o.meta||{};o.meta.name=nm;localStorage.setItem(PK(id),JSON.stringify(o))}catch(e){}}LIB.meta[id].name=nm;libSave();drawNav();libGrid()};
+ ACT['lib-dup']=id=>{if(id===LIB.cur)saveNow();try{const o=JSON.parse(localStorage.getItem(PK(id))),nid=libCreate(LIB.meta[id].name+' (copia)',o);if(!nid)return;Object.assign(LIB.meta[nid],{stats:LIB.meta[id].stats,thumb:LIB.meta[id].thumb});const i=LIB.order.indexOf(id);LIB.order=LIB.order.filter(x=>x!==nid);LIB.order.splice(i+1,0,nid);libSave();libGrid();toast('Proyecto duplicado','ok')}catch(e){toast('No se pudo duplicar','err')}};
+ ACT['lib-exp']=id=>{if(id===LIB.cur)saveNow();const r=localStorage.getItem(PK(id));if(!r)return;dl(`cableforge-${LIB.meta[id].name.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40)}.json`,r,'application/json');toast('Proyecto exportado','ok')};
+ ACT['lib-del']=async id=>{const ok=await confirmDlg(`Se eliminará <b>${esc(LIB.meta[id].name)}</b> de este navegador. Si no lo exportaste a JSON, no se puede recuperar.`,'Eliminar');if(!ok)return;
+  try{localStorage.removeItem(PK(id))}catch(e){}delete LIB.meta[id];LIB.order=LIB.order.filter(x=>x!==id);if(LIB.cur===id){LIB.cur=null;S=DEF();postLoad();hist=[];REV++;planImage()}libSave();drawNav();views.library.update($('#v-library'));toast('Proyecto eliminado','warn')}}
+
+/* ============ SHELL ============ */
+const NAV=[['library','00','Biblioteca'],['panel','01','Panel'],['project','02','Proyecto'],['plan','03','Plano y trazado'],['links','04','Enlaces ≤ 90 m'],['cubic','05','Cubicación'],['rack','06','Rack frontal'],['budget','07','Presupuesto'],['wifi','08','Red inalámbrica'],['gantt','09','Carta Gantt'],['risks','10','Riesgos y seguridad'],['report','11','Informe'],['delivery','12','Entrega y defensa']];
+const PRESENT=['panel','plan','links','cubic','rack','budget','wifi','gantt','risks'];
+let CUR='panel';
+function navDots(){const c=C(),st=linkStats(c.links),w=c.wifi;
+ return{project:(S.req.single+S.req.double+S.req.ap)>0?'ok':'',plan:ppm()&&racks().length&&outlets().length?'ok':S.plan.src?'warn':'',links:!st.n?'':st.cnt.err?'err':st.cnt.pend?'warn':'ok',cubic:c.cub.bob>0?'ok':'',budget:!c.cub.ports?'':c.bud.falta?'err':c.bud.est>3?'warn':'ok',wifi:!w.aps.length?'':w.ok&&w.pct>=S.P.coverTarget?'ok':'warn',gantt:S.tasks.length?'ok':'',risks:S.risks.some(r=>riskScore(r)>=17)?'err':SAFETY.filter(x=>S.safety[x[0]]).length/SAFETY.length>=.8?'ok':'warn',delivery:S.meta.repo.trim()&&S.meta.pages.trim()?'ok':''}}
+function drawNav(){const d=navDots();$('#nav').innerHTML=`<div class="logo"><div class="mark"><i>CF</i></div><div><b>CABLEFORGE</b><small>UTP · PLAN · CUBICA</small></div></div>${LIB.cur&&LIB.meta[LIB.cur]?`<div class="curp" data-act="view:library" title="Volver a la biblioteca"><small>PROYECTO ACTUAL</small><b>${esc(LIB.meta[LIB.cur].name||"Sin nombre")}</b></div>`:''}<div class="nav-sep">MÓDULOS</div>${NAV.map(([id,n,l])=>`<div class="nv ${id===CUR?'on':''}" data-act="view:${id}"><i>${n}</i><span>${l}</span><em class="dot ${d[id]||''}"></em></div>`).join('')}<div class="nav-foot">TIA/EIA-568 · Cat6<br>Precios: ingreso manual</div>`}
+function drawTop(){if(CUR==='library'){$('#top').innerHTML=`<h1>CableForge<small>INICIO · BIBLIOTECA DE PROYECTOS</small></h1><span class="sp"></span><span class="chip ok">${LIB.order.length} proyecto(s)</span><span id="savedot" class="chip ok">guardado local</span>`;return}
+ const c=C(),st=linkStats(c.links),l=NAV.find(x=>x[0]===CUR);
+ $('#top').innerHTML=`<h1>${esc(S.meta.name||'Proyecto')}<small>${l?l[2].toUpperCase():''}</small></h1><span class="sp"></span><span class="chip ${ppm()?'ok':S.plan.src?'warn':''}">${ppm()?'1 m = '+num(ppm(),1)+' px':'sin escala'}</span><span class="chip ${!st.n?'':st.cnt.err?'err':st.cnt.pend?'warn':'ok'}">${!st.n?'90 m: sin datos':st.cnt.err?st.cnt.err+' enlace(s) > '+S.P.maxLink+' m':st.cnt.pend?st.cnt.pend+' sin trazar':'90 m: cumple'}</span><span id="savedot" class="chip ok">guardado local</span><button class="btn sm" data-act="undo">↶ Deshacer</button><button class="btn sm" data-act="export">⇩ JSON</button><button class="btn sm pri" data-act="present">▶ Presentar</button>`}
+function focusDesc(){const a=document.activeElement;if(!a||a===document.body)return null;for(const k of['b','tk','cat','tool','safe','rub','nf','csrc','cstore','ceurl','coos'])if(a.dataset&&a.dataset[k]!=null)return{k,v:a.dataset[k],s:a.selectionStart,e:a.selectionEnd};return null}
+function focusRestore(d){if(!d)return;const e=$(`#views [data-${d.k==='nf'?'nf':d.k}="${CSS.escape(d.v)}"]`);if(e){e.focus();try{if(d.s!=null&&e.setSelectionRange)e.setSelectionRange(d.s,d.e)}catch(_){}}}
+function renderView(id){const el=$('#v-'+id),v=views[id];if(id==='plan'){updatePlan();return}if(v&&v.update){const sc=el.scrollTop;v.update(el);el.scrollTop=sc}}
+function refresh(full){drawNav();drawTop();setSaved(true);const d=focusDesc();renderView(CUR);focusRestore(d)}
+function go(id){if(!views[id]&&id!=='plan')return;if(id!=='library'&&!LIB.cur){id='library';toast('Crea o abre un proyecto primero','warn')}CUR=id;$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));history.replaceState(null,'','#'+id);drawNav();drawTop();renderView(id);if(id==='plan')requestAnimationFrame(()=>{if(!PV.fitDone&&S.plan.src)fitView();updatePlan()});$('#v-'+id).scrollTop=0}
+function exportJSON(){dl(`cableforge-${(S.meta.name||'proyecto').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40)}.json`,JSON.stringify(S),'application/json');toast('Proyecto exportado (incluye el plano)','ok')}
+function adopt(o){const id=libCreate((o.meta&&o.meta.name)||'Proyecto importado',o);openProject(id)}
+function loadDemoAct(){const go2=()=>{buildDemo();REV++;save();PV.fitDone=false;PV.selId=null;planImage();go('plan');toast('Caso demo cargado: 2 enlaces superan 90 m. Agrega un 2º rack para resolverlo.','warn')};if(S.nodes.length||S.plan.src)confirmDlg('Esto reemplaza el proyecto actual por el caso demo (80 × 26 m). Exporta el JSON antes si quieres conservarlo.','Cargar demo').then(ok=>ok&&go2());else go2()}
+/* ---- acciones ---- */
+const ACT={
+ undo:undo,export:exportJSON,import:()=>$('#fileJson').click(),'plan-up':()=>$('#filePlan').click(),demo:loadDemoAct,
+ reset:()=>confirmDlg('Se borrará todo el proyecto guardado en este navegador. ¿Continuar?','Borrar todo').then(ok=>ok&&(resetAll(),go('panel'),toast('Proyecto reiniciado','warn'))),
+ fit:()=>{if(CUR!=='plan')go('plan');fitView();updatePlan()},autoroute:autoRouteSel,'autoroute-all':autoRouteAll,
+ rack2:()=>{const s=sugg2(C().links);if(!s)return;mutate(S=>{mkNode('RK',s.x,s.y,'IDF (2º rack)');reflow()});PV.sug=null;toast('2º rack agregado: se recalcularon todos los enlaces','ok')},
+ 'add-task':()=>mutate(S=>{const n=Math.max(0,...S.tasks.map(t=>+t.id.slice(1)||0))+1;S.tasks.push({id:'T'+n,name:'Nueva tarea',dur:1,deps:[],resp:0,prog:0})}),
+ 'gen-gantt':()=>mutate(S=>{S.tasks=genTasks()}),
+ 'add-risk':()=>mutate(S=>{S.risks.push({id:'R'+(S.risks.length+1),desc:'Nuevo riesgo',type:'Técnico',P:2,I:3,mit:'',resp:0})}),
+ print:()=>window.print(),
+ present:()=>{document.body.classList.add('present');presentGo(PRESENT.includes(CUR)?CUR:'panel');ptDraw()},
+ 'copy-readme':()=>{const t=readme();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('README copiado','ok')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('README copiado','ok')}catch(e){toast('Copia manualmente el texto','warn')}a.remove()})},
+ 'dl-readme':()=>dl('README.md',readme(),'text/markdown'),
+ 'pt-toggle':()=>PT.run?ptStop():ptStart(),'pt-reset':()=>{ptStop();PT.left=600;ptDraw()},
+ 'csv-links':()=>dl('enlaces.csv',csv([['ID','Tipo','Destino','Rack-puerto','Horizontal m','Bajadas m','Holgura m','Total m','Estado'],...C().links.map(l=>[l.id,l.type,l.room,l.port,num(l.h,2),num(l.v,2),num(l.sl,2),num(l.tot,2),l.status])]),'text/csv'),
+ 'csv-bom':()=>dl('cubicacion.csv',csv([['Grupo','Codigo','Descripcion','Cantidad','Unidad'],...[...C().bud.L,...C().bud.T].map(l=>[l.grp,l.code,l.name,l.qty,l.unit])]),'text/csv'),
+ 'csv-bud':()=>{const b=C().bud;dl('presupuesto.csv',csv([['Codigo','Descripcion','Cantidad','Unidad','Precio unit neto','Total neto','Fuente','URL'],...[...b.L,...b.T].map(l=>[l.code,l.name,l.qty,l.unit,l.price,l.total,l.src+(l.store?' · '+l.store:'')+(l.oos?' (agotado en LK)':''),l.url||'']),...b.LB.map(l=>['MO',l.name,l.qty,l.unit,l.price,l.total,'ESTIMADO','']),[],['','Subtotal','','','',b.sub],['','Imprevistos','','','',b.imp],['','Neto','','','',b.neto],['','IVA','','','',b.iva],['','TOTAL','','','',b.total]]),'text/csv')},
+ 'csv-gantt':()=>dl('gantt.csv',csv([['ID','Tarea','Responsable','Dias','Inicio','Termino','Predecesoras','Critica'],...sched().rows.map(r=>[r.t.id,r.t.name,S.meta.members[r.t.resp]||'',r.d,dateStr(r.date0),dateStr(r.date1),r.t.deps.join(','),r.crit?'si':''])]),'text/csv'),
+ 'csv-risks':()=>dl('riesgos.csv',csv([['ID','Riesgo','Tipo','P','I','PxI','Mitigacion','Responsable'],...S.risks.map(r=>[r.id,r.desc,r.type,r.P,r.I,riskScore(r),r.mit,S.meta.members[r.resp]||''])]),'text/csv')};
+rackActs();libActs();
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.sd){d.open?BUDOPEN.add(d.dataset.sd):BUDOPEN.delete(d.dataset.sd)}},true);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.tagName==='INPUT')return;const a=t.dataset.act,[k,...r]=a.split(':'),arg=r.join(':');
+ if(k==='view')return go(arg);
+ if(k==='goto'){go('plan');selectNode(arg);return}
+ if(k==='tool'){if(CUR!=='plan')go('plan');setTool(arg);return}
+ if(k==='delnode')return delNode(arg);
+ if(k==='deltask')return mutate(S=>{S.tasks=S.tasks.filter(x=>x.id!==arg);S.tasks.forEach(x=>x.deps=x.deps.filter(d=>d!==arg))});
+ if(k==='delrisk')return mutate(S=>{S.risks.splice(+arg,1)});
+ if(k==='selap'){return mutate(S=>{S.sel.ap=arg;S.P.wifiRadius=catOf(arg).radius||S.P.wifiRadius})}
+ if(ACT[k])ACT[k](arg)});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='fileJson'){const f=t.files[0];if(!f)return;f.text().then(x=>{try{const o=JSON.parse(x);if(!o.nodes||!o.plan)throw 0;adopt(o);toast('Proyecto importado','ok')}catch(_){toast('Archivo JSON inválido','err')}});t.value='';return}
+ if(t.id==='filePlan'){loadPlanFile(t.files[0]);t.value='';return}
+ if(t.dataset.b!=null){let v=t.value;const ty=t.dataset.ty;if(ty==='n'){v=parseFloat(v);if(isNaN(v))v=0}else if(ty==='nn'){v=v===''?null:parseFloat(v)}else if(ty==='b')v=t.checked;
+  mutate(S=>{setPath(S,t.dataset.b,v);if(t.dataset.b==='P.trunkY')reflow()},{defer:1});return}
+ if(t.dataset.tk){const[id,f]=t.dataset.tk.split('|');mutate(S=>{const k=S.tasks.find(x=>x.id===id);if(!k)return;if(f==='name')k.name=t.value;else if(f==='resp')k.resp=+t.value;else if(f==='dur')k.dur=Math.max(1,Math.round(+t.value||1));else if(f==='prog')k.prog=clamp(+t.value||0,0,100);else if(f==='deps'){const ids=new Set(S.tasks.map(x=>x.id));k.deps=[...new Set(t.value.toUpperCase().split(/[\s,;]+/).filter(x=>x&&x!==id&&ids.has(x)))]}},{defer:1});return}
+ if(t.dataset.cat){const code=t.dataset.cat;BUDOPEN.add(code);mutate(S=>{const c=S.catalog.find(x=>x.code===code),o=CATALOG.find(x=>x.code===code);c.price=Math.max(0,+t.value||0);c.custom=true},{defer:1});return}
+ const cf=(k,fn)=>{if(t.dataset[k]==null)return false;const code=t.dataset[k];BUDOPEN.add(code);mutate(S=>{const c=S.catalog.find(x=>x.code===code);if(c){fn(c);c.custom=true}},{defer:1});return true};
+ if(cf('csrc',c=>{c.src=t.value}))return;
+ if(cf('cstore',c=>{c.store=t.value.trim().slice(0,40)}))return;
+ if(cf('ceurl',c=>{let v=t.value.trim();if(v&&!/^https?:\/\//i.test(v))v='https://'+v;c.eurl=v}))return;
+ if(cf('coos',c=>{c.oos=t.checked}))return;
+ if(t.dataset.tool){mutate(S=>{S.tools[t.dataset.tool]=t.checked?1:0},{defer:1});return}
+ if(t.dataset.safe){mutate(S=>{S.safety[t.dataset.safe]=t.checked},{hist:false,defer:1});return}
+ if(t.dataset.rub){mutate(S=>{S.rub[t.dataset.rub]=t.checked},{hist:false,defer:1})}});
+/* ---- presentación ---- */
+function presentGo(id){go(id);const i=PRESENT.indexOf(id),l=NAV.find(x=>x[0]===id);$('#hud').innerHTML=`<button class="btn sm" data-ph="-1">‹</button><span class="mono" style="min-width:150px;text-align:center;font-size:12px">${i+1}/${PRESENT.length} · ${l?l[2]:''}</span><button class="btn sm" data-ph="1">›</button><span class="timer pt-time" style="font-size:24px">${fmtT(PT.left)}</span><button class="btn sm pri pt-run" data-act="pt-toggle">${PT.run?'Pausar':'Iniciar'}</button><button class="btn sm dng" data-ph="x">Salir</button>`;ptDraw()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b)return;const d=b.dataset.ph;if(d==='x'){document.body.classList.remove('present');go(CUR);return}const i=PRESENT.indexOf(CUR);presentGo(PRESENT[clamp((i<0?0:i)+(+d),0,PRESENT.length-1)])});
+/* ---- teclado ---- */
+document.addEventListener('keydown',e=>{const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&e.target.type!=='checkbox'&&e.target.type!=='radio';
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();undo();return}
+ if(document.body.classList.contains('present')){if(e.key==='Escape'){document.body.classList.remove('present');go(CUR)}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=PRESENT.indexOf(CUR);presentGo(PRESENT[clamp((i<0?0:i)+(e.key==='ArrowRight'?1:-1),0,PRESENT.length-1)])}return}
+ if(CUR!=='plan'||typing||$('#dlg').open)return;
+ if(e.key===' '){PV.space=true;e.preventDefault();return}
+ if(e.key==='Escape'){PV.routing=null;PV.calib=[];PV.meas=[];setTool('select');return}
+ if(e.key==='Enter'&&PV.routing){finishRoute();return}
+ if((e.key==='Delete'||e.key==='Backspace')&&PV.selId){delNode(PV.selId);return}
+ const m={v:'select',e:'calib',r:'RK',s:'S',d:'D',a:'AP',t:'route',p:'trunk',m:'meas',w:'area',x:'del'}[e.key.toLowerCase()];if(m&&!e.ctrlKey&&!e.metaKey)setTool(m)});
+document.addEventListener('keyup',e=>{if(e.key===' ')PV.space=false});
+/* ---- fondo animado ---- */
+function fx(){const cv=$('#fx'),g=cv.getContext('2d');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;let W,H,ps=[];const G=46;
+ const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;ps=Array.from({length:Math.round(W*H/45000)},()=>np())};
+ function np(){const h=Math.random()<.5,c=Math.random()<.2?'164,92,255':'34,230,255';return{h,x:Math.floor(Math.random()*W/G)*G,y:Math.floor(Math.random()*H/G)*G,v:(Math.random()*.9+.35)*(Math.random()<.5?1:-1),c,l:Math.random()*60+40}}
+ let last=0;function loop(t){requestAnimationFrame(loop);if(document.hidden||t-last<33)return;last=t;g.clearRect(0,0,W,H);for(const p of ps){if(p.h)p.x+=p.v*2;else p.y+=p.v*2;if(p.x<-100||p.x>W+100||p.y<-100||p.y>H+100)Object.assign(p,np());const gr=p.h?g.createLinearGradient(p.x,0,p.x-p.v*p.l*2,0):g.createLinearGradient(0,p.y,0,p.y-p.v*p.l*2);gr.addColorStop(0,`rgba(${p.c},.9)`);gr.addColorStop(1,`rgba(${p.c},0)`);g.strokeStyle=gr;g.lineWidth=1.6;g.beginPath();if(p.h){g.moveTo(p.x,p.y);g.lineTo(p.x-p.v*p.l,p.y)}else{g.moveTo(p.x,p.y);g.lineTo(p.x,p.y-p.v*p.l)}g.stroke();g.fillStyle=`rgba(${p.c},1)`;g.beginPath();g.arc(p.x,p.y,2,0,6.3);g.fill()}}
+ addEventListener('resize',rs);rs();requestAnimationFrame(loop)}
+/* ---- arranque ---- */
+function boot(){const lines=['> inicializando CableForge v1.0','> cargando catálogo LK ........ ok','> normas TIA/EIA-568 · enlace permanente ≤ 90 m','> módulos: plano · enlaces · cubicación · presupuesto','> sistema listo_'],pre=$('#bootlog');let i=0;const b=$('#boot'),off=()=>b.classList.add('off');b.onclick=off;let seen=false;try{seen=!!sessionStorage.getItem('cf-boot');sessionStorage.setItem('cf-boot','1')}catch(e){}if(seen||matchMedia('(prefers-reduced-motion:reduce)').matches){off();return}const t=setInterval(()=>{pre.textContent+=(i?'\n':'')+lines[i++];if(i>=lines.length){clearInterval(t);setTimeout(off,500)}},230)}
+function init(){libLoad();load();
+ $('#views').innerHTML=NAV.map(([id])=>`<div class="view" id="v-${id}"></div>`).join('');
+ mountPlan();planImage();setSaved(true);fx();boot();
+ const h=location.hash.slice(1);go(NAV.some(x=>x[0]===h)?h:'library');
+ addEventListener('resize',()=>{if(CUR==='plan')updatePlan()})}
+document.addEventListener('DOMContentLoaded',init);
+
+</script></body></html>
